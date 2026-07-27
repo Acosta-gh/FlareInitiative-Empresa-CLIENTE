@@ -11,6 +11,11 @@ const nextConfig = {
         hostname: "api.flareinitiative.org",
         pathname: "/api/files/**",
       },
+      {
+        protocol: "https",
+        hostname: "api.flareinitiative.org",
+        pathname: "/api/files/**",
+      },
     ],
     formats: ['image/avif', 'image/webp'],
   },
