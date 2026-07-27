@@ -6,6 +6,11 @@ const nextConfig = {
         protocol: "https",
         hostname: "images.unsplash.com",
       },
+      {
+        protocol: "http",
+        hostname: "api.flareinitiative.org",
+        pathname: "/api/files/**",
+      },
     ],
     formats: ['image/avif', 'image/webp'],
   },

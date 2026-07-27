@@ -8,7 +8,7 @@ const cards = [
     badge: "Partner",
     badgeColor: "bg-brand-blue/10 text-brand-blue",
     accentBar: "bg-brand-blue",
-    bg: "bg-gray-50/50",
+    bg: "bg-white",
     title: "Build With Us",
     description:
       "Collaborate on creating a secure, national suicide tracking system. We're looking for research institutions, mental health organizations, and government partners.",
@@ -21,7 +21,7 @@ const cards = [
     badge: "Donate",
     badgeColor: "bg-brand-orange/10 text-brand-orange",
     accentBar: "bg-brand-orange",
-    bg: "bg-gray-50/50",
+    bg: "bg-white",
     title: "Support Our Mission",
     description:
       "Fund the database that will drive evidence-based prevention. Every contribution helps us build the infrastructure needed to save lives.",
@@ -35,7 +35,7 @@ const cards = [
     badge: "Advocate",
     badgeColor: "bg-brand-red/10 text-brand-red",
     accentBar: "bg-brand-red",
-    bg: "bg-gray-50/50",
+    bg: "bg-white",
     title: "Spread Awareness",
     description:
       "Help bring visibility to this critical mental health issue. Share our mission, host a conversation, or engage your community.",

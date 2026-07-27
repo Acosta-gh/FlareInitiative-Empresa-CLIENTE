@@ -1,39 +1,77 @@
 "use client";
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, MapPin, Calendar, Clock, Music, Utensils, Users, Heart } from "lucide-react";
-import { Fade } from "react-awesome-reveal";
+import { X } from "lucide-react";
 
-import product1 from "@/assets/images/products/product1.png";
-import product2 from "@/assets/images/products/product2.png";
+const POPUP_CACHE_KEY = "popup-cached-data";
+const POPUP_CLOSEDAT_KEY = "popup-closed-at";
 
-const images = [product1, product2];
-
-const STORAGE_KEY = "popup-closed";
-const EXPIRATION_DATE = new Date("2026-10-15T23:59:59-06:00");
-
+const POPUP_CACHE_DURATION = 6 * 60 * 60 * 1000; // 6 horas
+const POPUP_CLOSE_DURATION = 48 * 60 * 60 * 1000; // 48 horas
 
 export default function EventPopup() {
   const [mounted, setMounted] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
-  const [indice, setIndice] = useState(0);
-
+  const [popup, setPopup] = useState(null);
 
 
   useEffect(() => {
-    setMounted(true);
-    const now = new Date();
-    if (now > EXPIRATION_DATE) return;
-    const hasClosed = localStorage.getItem(STORAGE_KEY);
-    if (!hasClosed) {
-      setIsOpen(true);
+    const closedAt = Number(localStorage.getItem(POPUP_CLOSEDAT_KEY));
+    const wasClosed = Boolean(closedAt) && Date.now() - closedAt < POPUP_CLOSE_DURATION;
+
+    async function load() {
+      try {
+        // check if we have cached popup data in localStorage
+        const cached = localStorage.getItem(POPUP_CACHE_KEY);
+        if (cached) {
+          const parsed = JSON.parse(cached);
+          const age = Date.now() - parsed.timestamp;
+          if (age < POPUP_CACHE_DURATION) {
+            setPopup(parsed.data);
+            if (!wasClosed && parsed.data.enabled) {
+              setIsOpen(true);
+            }
+            setMounted(true);
+            console.log("PopUP: usando cache de localStorage");
+            return;
+          }
+        }
+
+        const response = await fetch('/api/popup');
+        const data = await response.json();
+        setPopup(data);
+
+        // guardar en cache de localStorage
+        const cacheData = {
+          data: data,
+          timestamp: Date.now()
+        };
+        localStorage.setItem(POPUP_CACHE_KEY, JSON.stringify(cacheData));
+        console.log("PopUP: datos guardados en cache");
+
+        if (!wasClosed && data.enabled) {
+          setIsOpen(true);
+        }
+
+        setMounted(true);
+      } catch (error) {
+        console.error("Error loading popup:", error);
+        // si hay error pero tenemos cache vieja, la usamos de respaldo
+        const cached = localStorage.getItem(POPUP_CACHE_KEY);
+        if (cached) {
+          const parsed = JSON.parse(cached);
+          setPopup(parsed.data);
+          if (!wasClosed && parsed.data.enabled) {
+            setIsOpen(true);
+          }
+          setMounted(true);
+          console.log("PopUP: usando cache de respaldo por error");
+        } else {
+          setMounted(false);
+        }
+      }
     }
-
-    const largo = images.length;
-
-    let timerId = setInterval(() => {
-      setIndice(e => e === largo - 1 ? 0 : e + 1);
-    }, 3000);
+    load();
   }, []);
 
   useEffect(() => {
@@ -48,12 +86,12 @@ export default function EventPopup() {
   }, [isOpen]);
 
   const handleClose = () => {
-    localStorage.setItem(STORAGE_KEY, "true");
+    localStorage.setItem(POPUP_CLOSEDAT_KEY, Date.now().toString());
     setIsOpen(false);
   };
 
-  if (!mounted) return null;
-
+  if (!mounted || !popup) return null;
+  
   return (
     <AnimatePresence>
       {isOpen && (
@@ -85,44 +123,28 @@ export default function EventPopup() {
             <div className="relative">
               <div className="bg-gradient-to-r from-brand-red to-brand-orange px-6 py-6">
                 <h2 className="font-brand-heading text-3xl md:text-5xl font-bold text-brand-white ">
-                  Wear the Cause
+                  {popup.title}
                 </h2>
               </div>
 
               <div className="p-5 md:p-6 space-y-4">
-                <p className="text-brand-dark/80 text-sm leading-relaxed">
-                  Every purchase helps fund a national first responder suicide database, mental health support and suicide prevention efforts for first responders.
-
-                </p>
-
-                <div className="border-t border-brand-dark/10 pt-4">
-
-                </div>
-
-                <div className="bg-brand-blue/5 border border-brand-blue/20 rounded-lg p-3 min-h-[280px] flex items-center justify-center">
-                  <Fade key={indice}>
-                    <img src={images[indice].src} className="m-auto max-h-[260px] object-contain"></img>
-                  </Fade>
-                </div>
-
-                <div className="bg-brand-red/5 border border-brand-red/20 rounded-lg p-3">
-                  <p className="font-brand-heading font-bold text-brand-dark text-sm text-center">
-                    Help us to break the silence.
-                  </p>
-                </div>
+                <p
+                  className="text-brand-dark/80 text-sm leading-relaxed"
+                  dangerouslySetInnerHTML={{ __html: popup.content }}
+                />
 
                 <div className="flex flex-col sm:flex-row gap-2 justify-center items-center pt-2">
                   <a
-                    href="https://store.flareinitiative.org"
+                    href={popup.button_link}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="px-5 py-2.5 bg-brand-orange text-brand-white font-semibold text-sm rounded-full hover:shadow-lg hover:scale-[1.02] transition-all duration-200 text-center"
+                    className="px-5 py-2.5 bg-brand-orange text-brand-white font-semibold text-sm rounded-full  transition-all duration-200 text-center"
                   >
-                    Support Us
+                    {popup.button_text}
                   </a>
                   <button
                     onClick={handleClose}
-                    className="px-6 py-2.5 bg-brand-dark/10 text-brand-dark font-semibold text-sm rounded-full hover:bg-brand-dark/20 transition-all duration-200"
+                    className="px-6 py-2.5 bg-brand-dark/10 text-brand-dark font-semibold text-sm rounded-full hover:bg-brand-dark/20 transition-all duration-200 cursor-pointer"
                   >
                     Close
                   </button>
