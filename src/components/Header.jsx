@@ -54,6 +54,7 @@ export default function Header() {
 
   const navLinks = [
     ["/about", "About Us"],
+    ["/calendar", "Event Calendar"],
     ["#mission", "Our Mission"],
     ["#help", "How to Help"],
     ["#contact", "Contact Us"],
@@ -114,9 +115,9 @@ export default function Header() {
             </Link>
           ))}
           <div className="w-10 h-[1px] bg-white/15 my-2" />
-<a href="tel:988" className="text-xs font-bold uppercase tracking-[0.25em] text-white/30 font-brand hover:text-white transition-colors">
-              Call 988
-            </a>
+          <a href="tel:988" className="text-xs font-bold uppercase tracking-[0.25em] text-white/30 font-brand hover:text-white transition-colors">
+            Call 988
+          </a>
         </nav>
       </div>
     </header>

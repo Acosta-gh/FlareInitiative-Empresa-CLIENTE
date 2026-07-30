@@ -44,6 +44,9 @@ importers:
       react-multi-carousel:
         specifier: ^2.8.6
         version: 2.8.6
+      react-paginate:
+        specifier: ^8.3.0
+        version: 8.3.0(react@19.2.3)
       remotion:
         specifier: ^4.0.425
         version: 4.0.484(react-dom@19.2.3(react@19.2.3))(react@19.2.3)
@@ -1994,6 +1997,11 @@ packages:
   react-multi-carousel@2.8.6:
     resolution: {integrity: sha512-sAX5I9Xec3MR9FxLgZYcYqNnY8M8zJxRRwRipMPtuh4BGvcvoptJfX8Z6nRn0ROMkqVO72iAmb83GlqmSW4Gqw==}
     engines: {node: '>=8'}
+
+  react-paginate@8.3.0:
+    resolution: {integrity: sha512-TptZE37HPkT3R+7AszWA++LOTIsIHXcCSWMP9WW/abeF8sLpJzExFB/dVs7xbtqteJ5njF6kk+udTDC0AR3y5w==}
+    peerDependencies:
+      react: ^16 || ^17 || ^18 || ^19
 
   react@19.2.3:
     resolution: {integrity: sha512-Ku/hhYbVjOQnXDZFv2+RibmLFGwFdeeKHFcOTlrt7xplBnya5OGn/hIRDsqDiSUcfORsDC7MPxwork8jBwsIWA==}
@@ -4242,6 +4250,11 @@ snapshots:
       core-js: 3.49.0
       install: 0.13.0
       npm: 10.9.8
+
+  react-paginate@8.3.0(react@19.2.3):
+    dependencies:
+      prop-types: 15.8.1
+      react: 19.2.3
 
   react@19.2.3: {}
 

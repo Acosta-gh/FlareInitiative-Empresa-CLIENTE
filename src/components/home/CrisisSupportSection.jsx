@@ -1,7 +1,9 @@
+import SectionWrapper from "@/components/shared/SectionWrapper";
+
 export default function CrisisSupportSection() {
   return (
-    <section className="py-16 md:py-20 bg-brand-dark">
-      <div className="container mx-auto px-6 max-w-4xl">
+    <SectionWrapper id="crisis" bg="bg-brand-dark" className="py-16 md:py-20">
+      <div className="max-w-4xl mx-auto">
         <div className="border-t border-white/10 pt-16 text-center">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-white/40 font-brand mb-6">
             Crisis Support
@@ -29,6 +31,6 @@ export default function CrisisSupportSection() {
           </div>
         </div>
       </div>
-    </section>
+    </SectionWrapper>
   );
 }

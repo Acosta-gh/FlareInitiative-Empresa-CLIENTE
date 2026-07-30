@@ -6,7 +6,7 @@ export const fetchTeam = unstable_cache(
   async () => {
     console.log("[TeamService] Fetching team from PocketBase...");
     try {
-      const result = await pb.collection("team").getList(1, 50);
+      const result = await pb.collection("team").getList(1, 15);
       console.log("[TeamService] Success - items count:", result.items?.length);
       if (result.items?.length > 0) {
         console.log("[TeamService] First item:", JSON.stringify(result.items[0], null, 2));

@@ -2,6 +2,7 @@
 import { useState, useRef } from "react";
 import { ArrowRight, CheckCircle, AlertCircle, Loader2 } from "lucide-react";
 import { Fade } from "react-awesome-reveal";
+import SectionWrapper from "@/components/shared/SectionWrapper";
 import SectionHeader from "@/components/shared/SectionHeader";
 
 export default function ContactSection() {
@@ -50,9 +51,9 @@ export default function ContactSection() {
   const isSuccess = status === "success";
 
   return (
-    <section id="contact" className="py-20 md:py-28 bg-[#f8f7f5]">
+    <SectionWrapper id="contact" bg="bg-[#f8f7f5]">
       <Fade triggerOnce duration={800}>
-        <div className="container mx-auto px-6 max-w-2xl">
+        <div className="max-w-2xl mx-auto">
           <SectionHeader title="Contact Us" />
 
           {isSuccess ? (
@@ -197,6 +198,6 @@ export default function ContactSection() {
           )}
         </div>
       </Fade>
-    </section>
+    </SectionWrapper>
   );
 }

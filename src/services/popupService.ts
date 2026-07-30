@@ -6,7 +6,7 @@ export const fetchPopup = unstable_cache(
     async () => {
         console.log("[PopupService] Fetching popup from PocketBase...");
         try {
-            const result = await pb.collection("popup").getList(1, 50);
+            const result = await pb.collection("popup").getList(1, 1);
             console.log("[PopupService] Success - items count:", result.items?.length);
             if (result.items?.length > 0) {
                 console.log("[PopupService] First item:", JSON.stringify(result.items[0], null, 2));
