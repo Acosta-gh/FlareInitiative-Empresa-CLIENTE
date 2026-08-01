@@ -26,7 +26,7 @@ export default async function AboutPage({ searchParams }) {
 
       {page < 2 &&
         <>
-          <section className="pb-12 pt-16 md:pb-16 overflow-hidden">
+          <section className="pb-0 pt-16 md:pb-0 overflow-hidden">
             <div className="container mx-auto px-6 max-w-6xl relative z-10">
               <div className="max-w-3xl">
                 <span className="text-brand-blue font-bold uppercase tracking-[0.3em] text-xs mb-6 block">
@@ -42,20 +42,16 @@ export default async function AboutPage({ searchParams }) {
                 </p>
               </div>
             </div>
-            <div className="absolute top-0 right-0 w-1/2 h-full bg-[#f8f7f5] -z-10 translate-x-1/4 rounded-l-[100px] hidden lg:block"></div>
           </section>
 
-          <section className="py-20 md:py-32">
+          <section className="py-5 md:py-8">
 
           </section>
         </>
       }
 
 
-      <SectionWrapper id="values" bg="bg-white border-y border-gray-100">
-        <div className="text-center max-w-2xl mx-auto mb-0">
-          <h2 className="text-3xl md:text-4xl font-bold text-brand-dark font-brand-heading mb-0">What's on in Flare Initative</h2>
-        </div>
+      <SectionWrapper id="values" bg="bg-white">
         <EventsSection page={page} />
       </SectionWrapper>
 

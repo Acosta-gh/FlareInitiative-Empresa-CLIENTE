@@ -31,16 +31,34 @@ export default async function EventsSection({ page }) {
   const events = await fetchEvents(page);
   const totalPages = Math.ceil(events.totalItems / EVENTS_PER_PAGE);
   const pages = buildPagination(page, totalPages);
-  console.log("totalPages",totalPages);
+  console.log("totalPages", totalPages);
+
+
+  const highlighted = events.items.filter(event => event.highlighted);
+  const theRest = events.items.filter(event => !event.highlighted);
+
   return (
     <>
-      <SectionWrapper id="team" bg="" className="overflow-hidden">
+      {highlighted.length > 0 && (
+        <SectionWrapper id="" bg="" className="overflow-hidden">
+          <h2 className="text-3xl md:text-4xl font-bold text-brand-dark font-brand-heading mb-0 text-center mb-4">
+            Highlighted Events
+          </h2>
+
+          {highlighted.map((e) => (
+            <EventCard event={e} key={e.id} highlighted={e.highlighted}/>
+          ))}
+        </SectionWrapper>
+      )}
+
+      <SectionWrapper id="" bg="" className="overflow-hidden">
         {totalPages == 0 &&
-        (
-          <h2 className="flex justify-center">No Events</h2>
-        )}
-        {events.items.map((e) => (
-          <EventCard event={e} key={e.id}/>
+          (
+            <h2 className="flex justify-center">No Events</h2>
+          )}
+        <h2 className="text-3xl md:text-4xl font-bold text-brand-dark font-brand-heading mb-0 text-center mb-4">Events</h2>
+        {theRest.map((e) => (
+          <EventCard event={e} key={e.id} />
         ))}
       </SectionWrapper>
 

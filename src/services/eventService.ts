@@ -21,7 +21,7 @@ export const fetchEvents = unstable_cache(
                 page,
                 33,
                 {
-                    sort: "-date",
+                    sort: "date",
                 }
             );
 
@@ -62,7 +62,7 @@ export const fetchEvents = unstable_cache(
     },
     ["events"],
     {
-        revalidate: 1,
+        revalidate: 86400,
     }
 );
 
@@ -98,6 +98,6 @@ export const fetchEventBySlug = unstable_cache(
     },
     ["event"],
     {
-        revalidate: 1,
+        revalidate: 86400,
     }
 );
