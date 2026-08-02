@@ -78,6 +78,9 @@ export default function RootLayout({ children }) {
             </Script>
           </>
         )}
+        <Script id="goatcounter-config">
+          {`window.goatcounter = { path: function(p) { return location.host + p } }`}
+        </Script>
         <Script data-goatcounter="https://goatcounter.auroralabs.com.ar/count" src="//goatcounter.auroralabs.com.ar/count.js" strategy="lazyOnload" />
         <Script id="visit-tracker" strategy="afterInteractive">
           {`fetch('/api/visit').catch(()=>{})`}
