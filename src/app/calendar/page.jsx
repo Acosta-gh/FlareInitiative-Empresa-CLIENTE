@@ -1,4 +1,4 @@
-export const revalidate = 604800;
+export const revalidate = 60;
 
 import { Fade } from "react-awesome-reveal";
 

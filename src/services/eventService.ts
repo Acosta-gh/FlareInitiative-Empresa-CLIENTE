@@ -62,7 +62,7 @@ export const fetchEvents = unstable_cache(
     },
     ["events"],
     {
-        revalidate: 86400,
+        revalidate: 60,
     }
 );
 
@@ -98,6 +98,6 @@ export const fetchEventBySlug = unstable_cache(
     },
     ["event"],
     {
-        revalidate: 86400,
+        revalidate: 60,
     }
 );
