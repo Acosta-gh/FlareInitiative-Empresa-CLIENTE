@@ -40,7 +40,7 @@ export default async function EventsSection({ page }) {
   return (
     <>
       {highlighted.length > 0 && (
-        <SectionWrapper id="" bg="" className="overflow-hidden">
+        <SectionWrapper id="" bg="" padding="py-8 md:py-12" className="overflow-hidden">
           <h2 className="text-3xl md:text-4xl font-bold text-brand-dark font-brand-heading mb-0 text-center mb-4">
             Highlighted Events
           </h2>
@@ -51,7 +51,7 @@ export default async function EventsSection({ page }) {
         </SectionWrapper>
       )}
 
-      <SectionWrapper id="" bg="" className="overflow-hidden">
+      <SectionWrapper id="" bg="" padding="py-8 md:py-12" className="overflow-hidden">
         {totalPages == 0 &&
           (
             <h2 className="flex justify-center">No Events</h2>

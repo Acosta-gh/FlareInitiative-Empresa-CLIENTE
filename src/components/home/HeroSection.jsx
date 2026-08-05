@@ -6,7 +6,7 @@ import backgroundFirefighterImage from "@/assets/images/background.webp";
 export default function HeroSection() {
   return (
     <section
-      className="relative min-h-screen flex items-end bg-cover bg-center bg-no-repeat"
+      className="relative min-h-dvh flex items-end bg-cover bg-center bg-no-repeat"
       style={{
         backgroundImage: `url(${backgroundFirefighterImage.src})`,
       }}
@@ -23,7 +23,7 @@ export default function HeroSection() {
         <div className="w-[1px] h-16 bg-white/20" />
       </div>
 
-      <div className="relative z-10 bottom-30 container mx-auto px-6 pb-20 md:pb-28 pt-40">
+      <div className="relative z-10 container mx-auto px-6 pb-40 md:pb-48 pt-40 md:pt-44">
         <div className="max-w-3xl">
           <Fade triggerOnce duration={1000}>
             <p className="text-xs font-semibold uppercase tracking-[0.25em] text-brand-orange font-brand mb-6">

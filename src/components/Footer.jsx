@@ -1,11 +1,41 @@
 "use client";
 
+import { useState, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { Heart, Phone } from "lucide-react";
+import MathCaptcha from "@/components/shared/MathCaptcha";
 
 export default function Footer() {
   const pathname = usePathname();
   const isHome = pathname === "/";
+
+  const [email, setEmail] = useState("");
+  const [status, setStatus] = useState("idle");
+  const [captcha, setCaptcha] = useState(null);
+  const loadTime = useRef(Date.now());
+
+  const subscribe = async (e) => {
+    e.preventDefault();
+    if (status !== "idle") return;
+    setStatus("loading");
+    try {
+      const res = await fetch("/api/newsletter", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email,
+          timestamp: loadTime.current,
+          website: "",
+          captcha,
+        }),
+      });
+      if (!res.ok) throw new Error("Failed");
+      setEmail("");
+      setStatus("success");
+    } catch {
+      setStatus("error");
+    }
+  };
 
   const resolveHref = (href) => {
     if (href.startsWith("#")) {
@@ -25,6 +55,42 @@ export default function Footer() {
             <p className="text-white/70 font-brand leading-relaxed">
               Shining a light on first responder suicides through data-driven prevention and national visibility.
             </p>
+
+            <form onSubmit={subscribe} className="pt-2 space-y-3">
+              <label htmlFor="newsletter-email" className="block text-white/70 text-sm font-brand">
+                Subscribe to our newsletter
+              </label>
+              <div className="flex gap-2">
+                <input
+                  id="newsletter-email"
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="you@example.com"
+                  className="flex-1 min-w-0 bg-white/5 border border-white/15 px-4 py-2.5 text-sm text-white placeholder-white/40 focus:outline-none focus:border-brand-orange transition-colors font-brand"
+                />
+                <button
+                  type="submit"
+                  disabled={status === "loading" || !captcha?.valid}
+                  className="px-5 py-2.5 bg-brand-orange text-white text-xs uppercase tracking-widest font-semibold hover:bg-brand-orange/90 disabled:opacity-60 transition-colors font-brand"
+                >
+                  Subscribe
+                </button>
+              </div>
+              <MathCaptcha variant="dark" onChange={setCaptcha} />
+              {!captcha?.valid && (
+                <p className="text-xs text-white/40 font-brand">
+                  Solve the captcha to enable the subscribe button.
+                </p>
+              )}
+              {status === "success" && (
+                <p className="text-sm text-brand-orange font-brand">Thanks for subscribing!</p>
+              )}
+              {status === "error" && (
+                <p className="text-sm text-brand-red font-brand">Something went wrong. Please try again.</p>
+              )}
+            </form>
           </div>
 
           <div className="space-y-4">

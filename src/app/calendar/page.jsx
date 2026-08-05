@@ -43,10 +43,6 @@ export default async function AboutPage({ searchParams }) {
               </div>
             </div>
           </section>
-
-          <section className="py-5 md:py-8">
-
-          </section>
         </>
       }
 

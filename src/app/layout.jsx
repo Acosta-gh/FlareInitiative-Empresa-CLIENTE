@@ -4,6 +4,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import CrisisBanner from "@/components/CrisisBanner";
 import AccessibilityWidget from "@/components/AccessibilityWidget";
+import CookieConsent from "@/components/CookieConsent";
 import "./globals.css";
 
 const firaSans = Fira_Sans({
@@ -57,27 +58,8 @@ export default function RootLayout({ children }) {
         <meta charSet="UTF-8" />
         <link rel="icon" type="image/svg+xml" href="/favicon.ico" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        {process.env.NEXT_PUBLIC_GA_ID && (
-          <>
-            <link rel="preconnect" href="https://www.googletagmanager.com" />
-            <link rel="preconnect" href="https://www.google-analytics.com" />
-          </>
-        )}
       </head>
       <body className="min-h-dvh flex flex-col">
-        {process.env.NEXT_PUBLIC_GA_ID && (
-          <>
-            <Script src={`https://www.googletagmanager.com/gtag/js?id=${process.env.NEXT_PUBLIC_GA_ID}`} strategy="lazyOnload" />
-            <Script id="google-analytics" strategy="lazyOnload">
-              {`
-                window.dataLayer = window.dataLayer || [];
-                function gtag(){dataLayer.push(arguments);}
-                gtag('js', new Date());
-                gtag('config', '${process.env.NEXT_PUBLIC_GA_ID}');
-              `}
-            </Script>
-          </>
-        )}
         <Script id="goatcounter-config">
           {`window.goatcounter = { path: function(p) { return location.host + p } }`}
         </Script>
@@ -90,6 +72,7 @@ export default function RootLayout({ children }) {
         <main className="flex-1">{children}</main>
         <Footer />
         <AccessibilityWidget />
+        <CookieConsent />
       </body>
     </html>
   );

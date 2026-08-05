@@ -24,7 +24,7 @@ export default function Carousel({ images }: CarouselProps) {
     if (images.length === 0) return null;
 
     return (
-        <div className="relative w-full overflow-hidden rounded-xl">
+        <div className="relative w-full overflow-hidden ">
             <img
                 src={images[currentImage]}
                 alt=""
