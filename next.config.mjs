@@ -26,11 +26,6 @@ const nextConfig = {
     return [
       {
         source: '/events',
-        destination: 'https://www.zeffy.com/en-CA/ticketing/the-trevor-claydon-fundraiser',
-        permanent: false,
-      },
-      {
-        source: '/event',
         destination: '/calendar',
         permanent: false,
       },
