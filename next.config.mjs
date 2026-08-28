@@ -22,20 +22,6 @@ const nextConfig = {
   compress: true,
   poweredByHeader: false,
   reactStrictMode: true,
-  async redirects() {
-    return [
-      {
-        source: '/events',
-        destination: '/calendar',
-        permanent: false,
-      },
-      {
-        source: '/pitchdeck',
-        destination: 'https://canva.link/b0gz34j9y1rmbgf',
-        permanent: false,
-      },
-    ];
-  },
   async headers() {
     return [
       {
