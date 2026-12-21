@@ -1,5 +1,5 @@
 "use client";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const OPERATORS = ["+", "-", "*"];
 
@@ -25,7 +25,10 @@ export default function MathCaptcha({ variant = "dark", onChange }) {
   const [challenge, setChallenge] = useState(() => generate());
   const [answer, setAnswer] = useState("");
   const onChangeRef = useRef(onChange);
-  onChangeRef.current = onChange;
+
+  useEffect(() => {
+    onChangeRef.current = onChange;
+  }, [onChange]);
 
   const valid = Number(answer) === compute(challenge.a, challenge.op, challenge.b);
   const wrong = answer !== "" && !valid;

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { fetchEvents, EVENTS_PER_PAGE } from "@/services/eventService";
 import SectionWrapper from "@/components/shared/SectionWrapper";
 import EventCard from "@/components/events/EventCard";
@@ -64,9 +65,9 @@ export default async function EventsSection({ page }) {
 
       <div className="flex justify-center gap-2 py-8">
         {page > 1 && (
-          <a href={`/calendar?page=${page - 1}`} className="px-3 py-1 border ">
+          <Link href={`/calendar?page=${page - 1}`} className="px-3 py-1 border ">
             Prev
-          </a>
+          </Link>
         )}
         {pages.map((p, i) =>
           p === "..." ? (
@@ -74,19 +75,19 @@ export default async function EventsSection({ page }) {
               ...
             </span>
           ) : (
-            <a
+            <Link
               key={p}
               href={`/calendar?page=${p}`}
               className={`px-3 py-1 border  ${p === page ? "bg-brand-orange text-white font-bold" : ""}`}
             >
               {p}
-            </a>
+            </Link>
           )
         )}
         {page < totalPages && (
-          <a href={`/calendar?page=${page + 1}`} className="px-3 py-1 border ">
+          <Link href={`/calendar?page=${page + 1}`} className="px-3 py-1 border ">
             Next
-          </a>
+          </Link>
         )}
       </div>
     </>

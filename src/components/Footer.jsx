@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { Heart, Phone } from "lucide-react";
 import MathCaptcha from "@/components/shared/MathCaptcha";
@@ -12,7 +12,11 @@ export default function Footer() {
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState("idle");
   const [captcha, setCaptcha] = useState(null);
-  const loadTime = useRef(Date.now());
+  const loadTime = useRef(0);
+
+  useEffect(() => {
+    loadTime.current = Date.now();
+  }, []);
 
   const subscribe = async (e) => {
     e.preventDefault();

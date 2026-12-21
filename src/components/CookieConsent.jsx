@@ -34,7 +34,7 @@ export default function CookieConsent() {
     <>
       {consent === "pending" && (
         <div className="fixed bottom-0 inset-x-0 z-[200] bg-brand-dark text-white border-t border-white/10">
-          <div className="container mx-auto px-6 py-5 md:py-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+          <div className="container mx-auto pl-6 pr-20 md:pr-24 py-5 md:py-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
             <p className="text-sm text-white/70 font-brand leading-relaxed max-w-2xl">
               We use cookies to understand how visitors use our site and to improve your experience. By clicking
               &quot;Accept&quot;, you consent to the use of analytics cookies.

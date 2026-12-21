@@ -1,12 +1,9 @@
 import PocketBase from "pocketbase"
 
-const url = process.env.POCKETBASE_URL;
-console.log("[PocketBase] Initializing with URL:", url);
+export const POCKETBASE_URL = (
+  process.env.POCKETBASE_URL || "https://api.flareinitiative.org"
+).replace(/\/$/, "");
 
-if (!url) {
-  console.error("[PocketBase] ERROR: POCKETBASE_URL is not defined in environment variables");
-}
-
-const pb = new PocketBase(url);
+const pb = new PocketBase(POCKETBASE_URL);
 
 export default pb;

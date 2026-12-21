@@ -1,6 +1,6 @@
 import { unstable_cache } from "next/cache";
 
-import pb from "./pocketbase";
+import pb, { POCKETBASE_URL } from "./pocketbase";
 
 export const fetchTeam = unstable_cache(
   async () => {
@@ -17,7 +17,7 @@ export const fetchTeam = unstable_cache(
       const mapped = result.items.map((e) => ({
         ...e,
         image: e.image
-          ? `${process.env.POCKETBASE_URL}/api/files/team/${e.id}/${e.image}`
+          ? `${POCKETBASE_URL}/api/files/team/${e.id}/${e.image}`
           : null,
       }));
       console.log("[TeamService] Mapped items with image URLs");

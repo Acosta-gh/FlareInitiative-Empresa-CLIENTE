@@ -1,18 +1,17 @@
 export const revalidate = 60;
 
+import { Suspense } from "react";
 import { Fade } from "react-awesome-reveal";
 
 import BackToHome from "@/components/shared/BackToHome";
 import SectionWrapper from "@/components/shared/SectionWrapper";
 import EventsSection from "@/components/events/EventsSection";
+import EventsSkeleton from "@/components/events/EventsSkeleton";
 
-export default async function AboutPage({ searchParams }) {
+export default async function CalendarPage({ searchParams }) {
   const params = await searchParams;
 
   const page = Number(params.page) || 1;
-
-  console.log("PAGE:", page);
-
 
   return (
     <main className="min-h-screen bg-white pt-20">
@@ -48,7 +47,19 @@ export default async function AboutPage({ searchParams }) {
 
 
       <SectionWrapper id="values" bg="bg-white">
-        <EventsSection page={page} />
+        <Suspense
+          key={page}
+          fallback={
+            <>
+              <h2 className="text-3xl md:text-4xl font-bold text-brand-dark font-brand-heading mb-4 text-center">
+                Events
+              </h2>
+              <EventsSkeleton />
+            </>
+          }
+        >
+          <EventsSection page={page} />
+        </Suspense>
       </SectionWrapper>
 
     </main>

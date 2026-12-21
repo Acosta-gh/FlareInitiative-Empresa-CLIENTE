@@ -1,5 +1,5 @@
 import { unstable_cache } from "next/cache";
-import pb from "./pocketbase";
+import pb, { POCKETBASE_URL } from "./pocketbase";
 
 export const EVENTS_PER_PAGE = 33;
 
@@ -35,7 +35,7 @@ export const fetchEvents = unstable_cache(
                 images: e.images
                     ? e.images.map(
                         (img) =>
-                            `${process.env.POCKETBASE_URL}/api/files/events/${e.id}/${img}`
+                            `${POCKETBASE_URL}/api/files/events/${e.id}/${img}`
                     )
                     : [],
             }));
@@ -83,7 +83,7 @@ export const fetchEventBySlug = unstable_cache(
                 images: result.images
                     ? result.images.map(
                         (img) =>
-                            `${process.env.POCKETBASE_URL}/api/files/events/${result.id}/${img}`
+                            `${POCKETBASE_URL}/api/files/events/${result.id}/${img}`
                     )
                     : [],
             };

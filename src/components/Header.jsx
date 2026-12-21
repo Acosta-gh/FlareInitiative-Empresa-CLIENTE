@@ -4,13 +4,14 @@ import { useState, useEffect } from "react";
 import Image from "next/image";
 import Hamburger from "hamburger-react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 
 export default function Header() {
   const [isOpen, setIsOpen] = useState(false);
   const [bannerHeight, setBannerHeight] = useState(36);
   const pathname = usePathname();
+  const router = useRouter();
   const isHome = pathname === "/";
 
   useEffect(() => {
@@ -35,7 +36,7 @@ export default function Header() {
       e.preventDefault();
       setIsOpen(false);
       if (!isHome) {
-        window.location.href = `/${id}`;
+        router.push(`/${id}`);
       } else {
         const element = document.querySelector(id);
         if (element) {

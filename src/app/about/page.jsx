@@ -1,14 +1,17 @@
 export const revalidate = 604800;
 
+import { Suspense } from "react";
 import { Fade, Slide, AttentionSeeker } from "react-awesome-reveal";
 import { Heart, Target, Users, Shield, ArrowRight } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 import firefighter from "@/assets/images/firefighter.webp";
 
 import BackToHome from "@/components/shared/BackToHome";
 import SectionWrapper from "@/components/shared/SectionWrapper";
 import FeatureCard from "@/components/shared/FeatureCard";
 import TeamSection from "@/components/about/TeamSection";
+import TeamSkeleton from "@/components/about/TeamSkeleton";
 
 const values = [
   {
@@ -131,7 +134,9 @@ export default function AboutPage() {
         </div>
       </SectionWrapper>
 
-      <TeamSection />
+      <Suspense fallback={<TeamSkeleton />}>
+        <TeamSection />
+      </Suspense>
 
       <section className="py-24 md:py-32 bg-brand-dark text-white relative overflow-hidden">
         <div className="container mx-auto px-6 max-w-4xl text-center relative z-10">
@@ -140,12 +145,12 @@ export default function AboutPage() {
             Join our mission to create visibility and drive systemic change for first responders across Canada.
           </p>
           <AttentionSeeker effect="pulse" triggerOnce delay={1000}>
-            <a
+            <Link
               href="/#contact"
               className="bg-brand-orange hover:bg-brand-orange/90 text-brand-dark font-bold px-10 py-5 rounded-full inline-flex items-center gap-3 transition-all transform hover:scale-105 shadow-xl"
             >
               Get Involved <ArrowRight className="w-5 h-5" />
-            </a>
+            </Link>
           </AttentionSeeker>
         </div>
         <div className="absolute top-0 left-0 w-full h-full opacity-10 pointer-events-none">

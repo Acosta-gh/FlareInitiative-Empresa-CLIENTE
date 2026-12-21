@@ -1,5 +1,5 @@
 "use client";
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { ArrowRight, CheckCircle, AlertCircle, Loader2 } from "lucide-react";
 import { Fade } from "react-awesome-reveal";
 import SectionWrapper from "@/components/shared/SectionWrapper";
@@ -9,7 +9,11 @@ export default function ContactSection() {
   const [formData, setFormData] = useState({ name: "", email: "", message: "", website: "" });
   const [status, setStatus] = useState("idle");
   const [errorMessage, setErrorMessage] = useState("");
-  const loadTime = useRef(Date.now());
+  const loadTime = useRef(0);
+
+  useEffect(() => {
+    loadTime.current = Date.now();
+  }, []);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
