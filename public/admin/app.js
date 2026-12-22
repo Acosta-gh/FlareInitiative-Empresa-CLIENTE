@@ -845,6 +845,15 @@ async function changePassword(formEvent) {
 
 /* ---------- BACKUP ---------- */
 
+function updateImportButtonState() {
+  const button = $("#import-backup-btn");
+  if (!button) return;
+  const hasFile = $("#import-backup-input")?.files?.length > 0;
+  const hasPassword = Boolean($("#import-backup-password")?.value.trim());
+  button.disabled = !(hasFile && hasPassword);
+}
+
+
 async function exportBackup() {
   const button = $("#export-backup-btn");
   button.disabled = true;
@@ -883,10 +892,10 @@ async function importBackup() {
   }
   const backupPassword = $("#import-backup-password").value.trim();
   if (!backupPassword) {
-    toast("Enter the backup password first", true);
+    toast("Enter the password used when the backup was exported", true);
     return;
   }
-  if (!confirm("This will replace ALL current data, images and server settings with the backup, and you will be signed out. You will need to sign in again with the admin password from the backup. Continue?")) return;
+  if (!confirm("Restore this backup? ALL current data, images and settings will be replaced and you will be signed out. You will need to sign in with the password used to create the backup.")) return;
 
   const formData = new FormData();
   formData.append("file", input.files[0]);
@@ -899,11 +908,14 @@ async function importBackup() {
     const summary = `${imported.events || 0} events, ${imported.team || 0} team members, ${imported.subscribers || 0} subscribers, ${imported.uploads || 0} images`;
     input.value = "";
     $("#import-backup-password").value = "";
+    $("#import-backup-password").type = "password";
+    $("#toggle-import-password").textContent = "Show";
+    updateImportButtonState();
     state.events = [];
     state.team = [];
     closeEventEditor();
     closeTeamEditor();
-    showLogin(`Backup imported (${summary}). You were signed out. Sign in with the admin password from the backup.`);
+    showLogin(`Backup restored (${summary}). Sign in with the password used to create this backup (it is now the active admin password).`);
   } catch (error) {
     toast(error.message, true);
   } finally {
@@ -973,6 +985,15 @@ document.addEventListener("DOMContentLoaded", async () => {
   $("#change-password-form").addEventListener("submit", changePassword);
   $("#export-backup-btn").addEventListener("click", exportBackup);
   $("#import-backup-btn").addEventListener("click", importBackup);
+  $("#import-backup-input").addEventListener("change", updateImportButtonState);
+  $("#import-backup-password").addEventListener("input", updateImportButtonState);
+  $("#toggle-import-password").addEventListener("click", () => {
+    const input = $("#import-backup-password");
+    const show = input.type === "password";
+    input.type = show ? "text" : "password";
+    $("#toggle-import-password").textContent = show ? "Hide" : "Show";
+    $("#toggle-import-password").setAttribute("aria-label", show ? "Hide password" : "Show password");
+  });
 
   let searchTimer = null;
   $("#subscribers-search").addEventListener("input", (event) => {

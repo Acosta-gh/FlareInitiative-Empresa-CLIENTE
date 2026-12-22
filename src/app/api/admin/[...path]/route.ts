@@ -716,7 +716,7 @@ async function handle(request: Request, rawPath: string[]) {
     if (file.size > 100 * 1024 * 1024) fail(400, "Backup too large (max 100 MB)");
     const passwordValue = form.get("password");
     const password = typeof passwordValue === "string" ? passwordValue.trim() : "";
-    if (!password) fail(400, "Backup password is required");
+    if (!password) fail(400, "Enter the password used when the backup was exported.");
     const result = importBackup(Buffer.from(await file.arrayBuffer()), password);
     invalidateAllContent();
     const active = getSettings();

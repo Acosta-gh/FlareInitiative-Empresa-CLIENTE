@@ -256,7 +256,7 @@ export function importBackup(encrypted: Buffer, password: string) {
     zipBuffer = decryptBackup(encrypted, password);
   } catch {
     throw new BackupValidationError(
-      "Could not decrypt backup. Make sure the password is the one used to export the backup and the file is not corrupted."
+      "Could not open this backup. Check that you entered the password used when the backup was exported, and that the file is not damaged."
     );
   }
 

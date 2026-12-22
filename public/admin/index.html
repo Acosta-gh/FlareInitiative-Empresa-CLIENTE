@@ -312,7 +312,7 @@
         <form id="change-password-form" class="card form-grid">
           <div class="span-2">
             <h2>Change admin password</h2>
-            <p class="muted">Backups are encrypted with the admin password, so new backups will use the new password. Existing backups keep their old password: enter it in the backup password field when importing them. Changing the password also signs out other sessions.</p>
+            <p class="muted">Changing the password also changes the password for new backups. Backups exported before this change keep their old password: enter that old password in the import form to restore them. Changing the password signs out other sessions.</p>
           </div>
           <div class="field">
             <label for="change-current-password">Current password</label>
@@ -337,33 +337,57 @@
         <div class="panel-head">
           <div>
             <h1>Backup &amp; restore</h1>
-            <p class="muted">Export or import ALL content, images and server settings (admin password, session configuration and Resend key). Backups are encrypted with the admin password, so importing a backup restores the configuration automatically.</p>
+            <p class="muted">Download a private copy of your site or restore a previous one.</p>
           </div>
         </div>
 
         <div class="card backup-card">
-          <h2>Export everything</h2>
-          <p class="muted">Creates an encrypted backup file (<code>.zip.enc</code>) containing <code>data.json</code> + all images. It includes events, team, popup, subscribers, newsletter settings, the Resend key and the server configuration. The backup is encrypted with the current admin password (Argon2id + ChaCha20-Poly1305).</p>
+          <h2>Export a full backup</h2>
+          <p class="muted">Downloads a private file with all events, team, popup, subscribers, images, newsletter settings and server settings.</p>
+          <p class="muted">The file is locked with your current admin password. Keep it safe: anyone with the file and that password can restore it.</p>
           <div class="form-actions">
-            <button id="export-backup-btn" class="btn btn-primary" type="button">Export ALL (.zip)</button>
+            <button id="export-backup-btn" class="btn btn-primary" type="button">Download backup</button>
+          </div>
+          <details class="tech-details">
+            <summary>Technical details</summary>
+            <p class="muted">Creates an encrypted <code>.zip.enc</code> file containing <code>data.json</code> and all uploaded images. Encryption uses AES-256-GCM with a key derived from the admin password (scrypt).</p>
+          </details>
+        </div>
+
+        <div class="card backup-card">
+          <h2>Restore a backup (replaces everything)</h2>
+          <div class="warning-box">
+            <strong>Warning:</strong> this will replace ALL current data, images and settings on this site with the contents of the backup. This cannot be undone.
+            <br><br>
+            You will be <strong>signed out immediately</strong>. After restoring, sign in with the password that was used to create this backup. That password becomes the active admin password.
+          </div>
+          <div class="field">
+            <label for="import-backup-input">1. Choose the backup file</label>
+            <input id="import-backup-input" type="file" accept=".enc,.zip.enc,application/octet-stream">
+          </div>
+          <div class="field">
+            <label for="import-backup-password">2. Password used to create this backup</label>
+            <div class="password-wrap">
+              <input id="import-backup-password" type="password" autocomplete="off" placeholder="Enter the admin password that was active when the backup was exported" required>
+              <button id="toggle-import-password" class="btn btn-ghost btn-sm password-toggle" type="button" aria-label="Show password">Show</button>
+            </div>
+            <small class="hint">If you exported this backup and haven't changed the admin password since, use your current admin password. If it was exported from another server or before a password change, use the old password.</small>
+          </div>
+          <div class="form-actions">
+            <button id="import-backup-btn" class="btn btn-danger" type="button" disabled>Restore and replace everything</button>
           </div>
         </div>
 
         <div class="card backup-card">
-          <h2>Import backup</h2>
-          <div class="warning-box"><strong>Warning:</strong> importing replaces all current data, images and server settings with the backup. You will be <strong>signed out</strong> immediately after the import and must sign in again with the <strong>admin password from the backup</strong>, which becomes the active password. The file must be decryptable with the backup password entered below.</div>
-          <p class="muted">After importing, the configuration is restored automatically.</p>
-          <div class="field">
-            <label for="import-backup-password">Backup password</label>
-            <input id="import-backup-password" type="password" autocomplete="off" placeholder="Admin password used when the backup was exported" required>
-            <small class="hint">Enter the admin password that was active when the backup was exported. After importing, that password (and the backup's server settings) will become active.</small>
-          </div>
-          <div class="upload-row">
-            <input id="import-backup-input" type="file" accept=".enc,.zip.enc,application/octet-stream">
-            <button id="import-backup-btn" class="btn btn-danger" type="button">Import and replace everything</button>
-          </div>
+          <h2>How backups work</h2>
+          <ul class="auto-list">
+            <li><strong>Same password:</strong> if you just exported the backup and haven't changed the admin password, enter your current admin password.</li>
+            <li><strong>Old or different password:</strong> if you changed the admin password after exporting, or you are restoring on another server, enter the password that was active when the backup was created.</li>
+            <li><strong>After restoring:</strong> the backup's settings are applied, you are signed out, and the backup's admin password becomes the active password.</li>
+          </ul>
         </div>
       </section>
+
     </main>
   </div>
 
