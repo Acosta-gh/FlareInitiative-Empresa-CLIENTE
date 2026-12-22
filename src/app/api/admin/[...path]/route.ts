@@ -37,6 +37,53 @@ import {
   slugify,
 } from "@/lib/util";
 
+const loginAttempts = new Map<string, { count: number; resetAt: number }>();
+const LOGIN_MAX_ATTEMPTS = 10;
+const LOGIN_WINDOW_MS = 10 * 60 * 1000;
+
+function loginAttemptKey(request: Request): string {
+  const forwarded = request.headers.get("x-forwarded-for");
+  return (
+    forwarded?.split(",")[0]?.trim() ||
+    request.headers.get("x-real-ip") ||
+    "unknown"
+  );
+}
+
+function checkLoginRateLimit(request: Request) {
+  const key = loginAttemptKey(request);
+  const record = loginAttempts.get(key);
+  if (!record) return;
+  if (Date.now() > record.resetAt) {
+    loginAttempts.delete(key);
+    return;
+  }
+  if (record.count >= LOGIN_MAX_ATTEMPTS) {
+    fail(429, "Too many login attempts. Please wait before trying again.");
+  }
+}
+
+function recordLoginFailure(request: Request) {
+  const key = loginAttemptKey(request);
+  const now = Date.now();
+  const record = loginAttempts.get(key);
+  if (!record || now > record.resetAt) {
+    loginAttempts.set(key, { count: 1, resetAt: now + LOGIN_WINDOW_MS });
+  } else {
+    record.count += 1;
+  }
+}
+
+function clearLoginFailures(request: Request) {
+  loginAttempts.delete(loginAttemptKey(request));
+  if (loginAttempts.size > 5000) {
+    const now = Date.now();
+    for (const [key, value] of loginAttempts) {
+      if (now > value.resetAt) loginAttempts.delete(key);
+    }
+  }
+}
+
 class HttpError extends Error {
   status: number;
   constructor(status: number, message: string) {
@@ -203,11 +250,14 @@ async function handle(request: Request, rawPath: string[]) {
   const [a, b, c, d, e] = path;
 
   if (a === "login" && b === undefined && method === "POST") {
+    checkLoginRateLimit(request);
     const input = await readJson(request);
     const settings = getSettings();
     if (!passwordMatches(String(input?.password || ""), settings.adminPassword)) {
+      recordLoginFailure(request);
       fail(401, "Invalid password");
     }
+    clearLoginFailures(request);
     const token = createSessionToken(settings.sessionSecret, SESSION_TTL_SECONDS);
     const secure = secureForRequest(request, settings);
     return withCookie(200, sessionCookieHeader(token, secure), { ok: true });

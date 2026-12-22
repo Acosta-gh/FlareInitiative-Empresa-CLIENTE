@@ -48,7 +48,7 @@ body {
 
 .brand { display: flex; align-items: center; gap: 0.6rem; margin-right: auto; }
 
-.brand-logo { display: block; height: 38px; width: auto; }
+.brand-logo { display: block; height: 40px; width: auto; }
 .brand-logo.login-logo { height: 64px; align-self: flex-start; }
 .brand-name { font-weight: 600; font-size: 0.95rem; }
 
