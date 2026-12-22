@@ -1,4 +1,4 @@
-import EventsSkeleton from "@/components/events/EventsSkeleton";
+import EventsSkeleton, { PaginationSkeleton } from "@/components/events/EventsSkeleton";
 
 export default function Loading() {
   return (
@@ -20,10 +20,19 @@ export default function Loading() {
         </div>
       </section>
 
-      <section className="py-8 md:py-12">
+      <section className="py-20 md:py-28">
         <div className="container mx-auto px-6 max-w-6xl">
-          <div className="mx-auto mb-4 h-9 w-40 animate-pulse rounded bg-gray-200" />
-          <EventsSkeleton />
+          <div className="py-8 md:py-12">
+            <div className="mx-auto mb-4 h-9 w-56 animate-pulse rounded bg-gray-200" />
+            <EventsSkeleton count={1} highlighted />
+          </div>
+
+          <div className="py-8 md:py-12">
+            <div className="mx-auto mb-4 h-9 w-40 animate-pulse rounded bg-gray-200" />
+            <EventsSkeleton />
+          </div>
+
+          <PaginationSkeleton />
         </div>
       </section>
     </main>

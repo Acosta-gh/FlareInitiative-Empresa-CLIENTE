@@ -6,7 +6,7 @@ import { Fade } from "react-awesome-reveal";
 import BackToHome from "@/components/shared/BackToHome";
 import SectionWrapper from "@/components/shared/SectionWrapper";
 import EventsSection from "@/components/events/EventsSection";
-import EventsSkeleton from "@/components/events/EventsSkeleton";
+import EventsSkeleton, { PaginationSkeleton } from "@/components/events/EventsSkeleton";
 
 export default async function CalendarPage({ searchParams }) {
   const params = await searchParams;
@@ -51,10 +51,19 @@ export default async function CalendarPage({ searchParams }) {
           key={page}
           fallback={
             <>
-              <h2 className="text-3xl md:text-4xl font-bold text-brand-dark font-brand-heading mb-4 text-center">
-                Events
-              </h2>
-              <EventsSkeleton />
+              {page < 2 && (
+                <div className="py-8 md:py-12">
+                  <div className="mx-auto mb-4 h-9 w-56 animate-pulse rounded bg-gray-200" />
+                  <EventsSkeleton count={1} highlighted />
+                </div>
+              )}
+
+              <div className="py-8 md:py-12">
+                <div className="mx-auto mb-4 h-9 w-40 animate-pulse rounded bg-gray-200" />
+                <EventsSkeleton />
+              </div>
+
+              <PaginationSkeleton />
             </>
           }
         >
