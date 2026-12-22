@@ -15,13 +15,14 @@ export default function Header() {
   const isHome = pathname === "/";
 
   useEffect(() => {
-    const measure = () => {
-      const banner = document.getElementById("crisis-banner");
-      if (banner) setBannerHeight(banner.offsetHeight);
-    };
+    const banner = document.getElementById("crisis-banner");
+    if (!banner) return;
+    const measure = () => setBannerHeight(banner.getBoundingClientRect().height);
     measure();
-    window.addEventListener("resize", measure);
-    return () => window.removeEventListener("resize", measure);
+    const observer = new ResizeObserver(measure);
+    observer.observe(banner);
+    document.fonts?.ready.then(measure);
+    return () => observer.disconnect();
   }, []);
 
   const resolveHref = (href) => {

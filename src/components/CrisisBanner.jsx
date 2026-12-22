@@ -5,7 +5,7 @@ export default function CrisisBanner() {
   return (
     <div
       id="crisis-banner"
-      className="fixed top-0 w-full bg-brand-red text-brand-white z-[1000] border-b border-brand-orange/20"
+      className="fixed top-0 w-full bg-brand-red text-brand-white z-[1000]"
     >
       <div className="flex justify-center items-center gap-2 px-4 py-2 text-center">
         <Phone className="w-3 h-3 shrink-0" />
