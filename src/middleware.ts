@@ -44,6 +44,18 @@ const BLOCKED_UA_PATTERNS = [
 
 const ALLOWED_BOT_PATTERNS = ALLOWED_BOTS.map((bot) => new RegExp(bot, 'i'));
 
+function isLoopbackIp(ip: string): boolean {
+  const value = ip.trim().toLowerCase();
+  return (
+    value === 'unknown' ||
+    value === 'localhost' ||
+    value === '::1' ||
+    value === '::ffff:127.0.0.1' ||
+    value.startsWith('127.') ||
+    value.startsWith('::ffff:127.')
+  );
+}
+
 function getBotCategory(userAgent: string): 'allowed' | 'blocked' | null {
   if (!userAgent) {
     console.log(`[Middleware] Empty UA classified as blocked`);
@@ -121,7 +133,7 @@ export function middleware(request: NextRequest) {
              request.headers.get('x-real-ip') ||
              'unknown';
 
-  if (ip === '127.0.0.1' || ip === '::1' || ip === 'unknown') {
+  if (isLoopbackIp(ip)) {
     console.log(`[Middleware] Local skip — path=${pathname} ip=${ip} method=${request.method}`);
     return response;
   }
@@ -143,7 +155,7 @@ export function middleware(request: NextRequest) {
     return new NextResponse(' ', { status: 403 });
   }
 
-  if (pathname.startsWith('/api/')) {
+  if (pathname === '/api/newsletter' || pathname === '/api/contact') {
     cleanupExpiredLimits();
     const now = Date.now();
     const record = rateLimitMap.get(ip);
