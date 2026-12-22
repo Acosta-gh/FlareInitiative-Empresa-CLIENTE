@@ -2,6 +2,7 @@ import { unstable_cache } from "next/cache";
 import { apiFetch } from "./api";
 
 export const EVENTS_PER_PAGE = 33;
+const IS_DEV = process.env.NODE_ENV === "development";
 
 export type Event = {
     id: string;
@@ -50,7 +51,7 @@ export const fetchEvents = unstable_cache(
     },
     ["events"],
     {
-        revalidate: 60,
+        revalidate: IS_DEV ? 1 : 60,
     }
 );
 
@@ -65,6 +66,6 @@ export const fetchEventBySlug = unstable_cache(
     },
     ["event"],
     {
-        revalidate: 60,
+        revalidate: IS_DEV ? 1 : 60,
     }
 );

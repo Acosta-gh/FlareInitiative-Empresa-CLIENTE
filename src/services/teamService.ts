@@ -2,6 +2,8 @@ import { unstable_cache } from "next/cache";
 
 import { apiFetch } from "./api";
 
+const IS_DEV = process.env.NODE_ENV === "development";
+
 export type TeamMember = {
   id: string;
   name: string;
@@ -26,6 +28,6 @@ export const fetchTeam = unstable_cache(
   },
   ["team"],
   {
-    revalidate: 604800,
+    revalidate: IS_DEV ? 1 : 604800,
   }
 );

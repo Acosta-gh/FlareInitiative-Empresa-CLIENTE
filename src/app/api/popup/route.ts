@@ -29,7 +29,7 @@ export async function GET(request: Request) {
         "enabled": info[0].enabled
     }, {
         headers: {
-            "Cache-Control": "public, max-age=21600, s-maxage=21600, stale-while-revalidate=3600"
+            "Cache-Control": process.env.NODE_ENV === "development" ? "no-store" : "public, max-age=21600, s-maxage=21600, stale-while-revalidate=3600"
         }
     });
 
