@@ -700,7 +700,7 @@ async function handle(request: Request, rawPath: string[]) {
   }
 
   if (a === "import" && b === undefined && method === "POST") {
-    const settings = requireAdmin(request);
+    requireAdmin(request);
     let form: FormData;
     try {
       form = await request.formData();
@@ -715,10 +715,8 @@ async function handle(request: Request, rawPath: string[]) {
     if (file.size === 0) fail(400, "Backup file is empty");
     if (file.size > 100 * 1024 * 1024) fail(400, "Backup too large (max 100 MB)");
     const passwordValue = form.get("password");
-    const password =
-      typeof passwordValue === "string" && passwordValue.trim()
-        ? passwordValue.trim()
-        : settings.adminPassword;
+    const password = typeof passwordValue === "string" ? passwordValue.trim() : "";
+    if (!password) fail(400, "Backup password is required");
     const result = importBackup(Buffer.from(await file.arrayBuffer()), password);
     invalidateAllContent();
     const active = getSettings();

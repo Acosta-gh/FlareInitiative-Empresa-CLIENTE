@@ -351,12 +351,12 @@
 
         <div class="card backup-card">
           <h2>Import backup</h2>
-          <div class="warning-box"><strong>Warning:</strong> importing replaces all current data, images and server settings with the backup. You will be <strong>signed out</strong> immediately after the import and must sign in again with the <strong>admin password from the backup</strong>, which becomes the active password. The file must be decryptable with the password entered below (or the current admin password if left blank).</div>
+          <div class="warning-box"><strong>Warning:</strong> importing replaces all current data, images and server settings with the backup. You will be <strong>signed out</strong> immediately after the import and must sign in again with the <strong>admin password from the backup</strong>, which becomes the active password. The file must be decryptable with the backup password entered below.</div>
           <p class="muted">After importing, the configuration is restored automatically.</p>
           <div class="field">
-            <label for="import-backup-password">Backup password (optional)</label>
-            <input id="import-backup-password" type="password" autocomplete="off" placeholder="Leave blank to use the current admin password">
-            <small class="hint">Use the admin password that was active when the backup was exported. After importing, the backup's server settings (including admin password) will be applied.</small>
+            <label for="import-backup-password">Backup password</label>
+            <input id="import-backup-password" type="password" autocomplete="off" placeholder="Admin password used when the backup was exported" required>
+            <small class="hint">Enter the admin password that was active when the backup was exported. After importing, that password (and the backup's server settings) will become active.</small>
           </div>
           <div class="upload-row">
             <input id="import-backup-input" type="file" accept=".enc,.zip.enc,application/octet-stream">

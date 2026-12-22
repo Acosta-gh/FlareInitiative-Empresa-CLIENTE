@@ -881,12 +881,16 @@ async function importBackup() {
     toast("Choose a backup file (.zip.enc) first", true);
     return;
   }
+  const backupPassword = $("#import-backup-password").value.trim();
+  if (!backupPassword) {
+    toast("Enter the backup password first", true);
+    return;
+  }
   if (!confirm("This will replace ALL current data, images and server settings with the backup, and you will be signed out. You will need to sign in again with the admin password from the backup. Continue?")) return;
 
   const formData = new FormData();
   formData.append("file", input.files[0]);
-  const backupPassword = $("#import-backup-password").value.trim();
-  if (backupPassword) formData.append("password", backupPassword);
+  formData.append("password", backupPassword);
   const button = $("#import-backup-btn");
   button.disabled = true;
   try {
