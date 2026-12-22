@@ -19,12 +19,7 @@ function seedSettings(): AppSettings {
     throw new Error("ADMIN_PASSWORD is required on first run (or restore an existing /data volume)");
   }
 
-  let sessionSecret = (process.env.SESSION_SECRET || "").trim();
-  if (!sessionSecret) {
-    sessionSecret = generateSecretHex(32);
-  } else if (sessionSecret.length < 16) {
-    throw new Error("SESSION_SECRET must be at least 16 characters on first run");
-  }
+  const sessionSecret = generateSecretHex(32);
 
   const cookieSecureForce = ["true", "1", "yes"].includes(
     String(process.env.COOKIE_SECURE || "").trim().toLowerCase()

@@ -243,6 +243,7 @@ function setEditorHtml(id, html) {
 }
 
 function showLogin(message = "") {
+  closeImportBackupModal();
   $("#app-view").classList.add("hidden");
   $("#login-view").classList.remove("hidden");
   $("#login-error").classList.add("hidden");
@@ -848,11 +849,78 @@ async function changePassword(formEvent) {
 function updateImportButtonState() {
   const button = $("#import-backup-btn");
   if (!button) return;
-  const hasFile = $("#import-backup-input")?.files?.length > 0;
-  const hasPassword = Boolean($("#import-backup-password")?.value.trim());
-  button.disabled = !(hasFile && hasPassword);
+  const hasFile = ($("#import-backup-input")?.files?.length || 0) > 0;
+  button.disabled = !hasFile;
 }
 
+function updateImportConfirmState() {
+  const button = $("#confirm-import-backup");
+  if (!button) return;
+  const hasPassword = Boolean($("#import-backup-password")?.value.trim());
+  button.disabled = !hasPassword;
+}
+
+function openImportBackupModal() {
+  const input = $("#import-backup-input");
+  if (!input.files.length) {
+    toast("Choose a backup file first", true);
+    return;
+  }
+  $("#import-backup-password").value = "";
+  $("#import-backup-password").type = "password";
+  $("#toggle-import-password").textContent = "Show";
+  $("#toggle-import-password").setAttribute("aria-label", "Show password");
+  $("#import-backup-error").classList.add("hidden");
+  $("#import-backup-error").textContent = "";
+  updateImportConfirmState();
+  $("#import-backup-modal").classList.remove("hidden");
+  document.body.style.overflow = "hidden";
+  $("#import-backup-password").focus();
+}
+
+function closeImportBackupModal() {
+  const modal = $("#import-backup-modal");
+  if (!modal) return;
+  modal.classList.add("hidden");
+  document.body.style.overflow = "";
+}
+
+async function submitImportBackup() {
+  const input = $("#import-backup-input");
+  if (!input.files.length) return;
+  const backupPassword = $("#import-backup-password").value.trim();
+  const errorElement = $("#import-backup-error");
+  errorElement.classList.add("hidden");
+  if (!backupPassword) {
+    errorElement.textContent = "Enter the password used when the backup was exported.";
+    errorElement.classList.remove("hidden");
+    return;
+  }
+
+  const formData = new FormData();
+  formData.append("file", input.files[0]);
+  formData.append("password", backupPassword);
+  const button = $("#confirm-import-backup");
+  button.disabled = true;
+  try {
+    const result = await api("/api/admin/import", { method: "POST", body: formData });
+    const imported = result.imported || {};
+    const summary = `${imported.events || 0} events, ${imported.team || 0} team members, ${imported.subscribers || 0} subscribers, ${imported.uploads || 0} images`;
+    input.value = "";
+    closeImportBackupModal();
+    updateImportButtonState();
+    state.events = [];
+    state.team = [];
+    closeEventEditor();
+    closeTeamEditor();
+    showLogin(`Backup restored (${summary}). Sign in with the password used to create this backup (it is now the active admin password).`);
+  } catch (error) {
+    errorElement.textContent = error.message;
+    errorElement.classList.remove("hidden");
+    toast(error.message, true);
+    updateImportConfirmState();
+  }
+}
 
 async function exportBackup() {
   const button = $("#export-backup-btn");
@@ -876,54 +944,13 @@ async function exportBackup() {
     link.click();
     link.remove();
     URL.revokeObjectURL(url);
-    toast("Backup exported");
+    toast("Backup downloaded");
   } catch (error) {
     toast(error.message, true);
   } finally {
     button.disabled = false;
   }
 }
-
-async function importBackup() {
-  const input = $("#import-backup-input");
-  if (!input.files.length) {
-    toast("Choose a backup file (.zip.enc) first", true);
-    return;
-  }
-  const backupPassword = $("#import-backup-password").value.trim();
-  if (!backupPassword) {
-    toast("Enter the password used when the backup was exported", true);
-    return;
-  }
-  if (!confirm("Restore this backup? ALL current data, images and settings will be replaced and you will be signed out. You will need to sign in with the password used to create the backup.")) return;
-
-  const formData = new FormData();
-  formData.append("file", input.files[0]);
-  formData.append("password", backupPassword);
-  const button = $("#import-backup-btn");
-  button.disabled = true;
-  try {
-    const result = await api("/api/admin/import", { method: "POST", body: formData });
-    const imported = result.imported || {};
-    const summary = `${imported.events || 0} events, ${imported.team || 0} team members, ${imported.subscribers || 0} subscribers, ${imported.uploads || 0} images`;
-    input.value = "";
-    $("#import-backup-password").value = "";
-    $("#import-backup-password").type = "password";
-    $("#toggle-import-password").textContent = "Show";
-    updateImportButtonState();
-    state.events = [];
-    state.team = [];
-    closeEventEditor();
-    closeTeamEditor();
-    showLogin(`Backup restored (${summary}). Sign in with the password used to create this backup (it is now the active admin password).`);
-  } catch (error) {
-    toast(error.message, true);
-  } finally {
-    button.disabled = false;
-  }
-}
-
-/* ---------- EVENTOS GLOBALES ---------- */
 
 document.addEventListener("DOMContentLoaded", async () => {
   try {
@@ -984,9 +1011,19 @@ document.addEventListener("DOMContentLoaded", async () => {
   $("#settings-form").addEventListener("submit", saveSettings);
   $("#change-password-form").addEventListener("submit", changePassword);
   $("#export-backup-btn").addEventListener("click", exportBackup);
-  $("#import-backup-btn").addEventListener("click", importBackup);
+  $("#import-backup-btn").addEventListener("click", openImportBackupModal);
   $("#import-backup-input").addEventListener("change", updateImportButtonState);
-  $("#import-backup-password").addEventListener("input", updateImportButtonState);
+  $("#cancel-import-backup").addEventListener("click", closeImportBackupModal);
+  $("#confirm-import-backup").addEventListener("click", submitImportBackup);
+  $("#import-backup-password").addEventListener("input", updateImportConfirmState);
+  $("#import-backup-modal").addEventListener("click", (event) => {
+    if (event.target === $("#import-backup-modal")) closeImportBackupModal();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !$("#import-backup-modal").classList.contains("hidden")) {
+      closeImportBackupModal();
+    }
+  });
   $("#toggle-import-password").addEventListener("click", () => {
     const input = $("#import-backup-password");
     const show = input.type === "password";
