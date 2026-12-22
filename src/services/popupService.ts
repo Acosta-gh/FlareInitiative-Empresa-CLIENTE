@@ -1,25 +1,23 @@
 import { unstable_cache } from "next/cache";
 
-import pb from "./pocketbase";
+import { apiFetch } from "./api";
+
+export type Popup = {
+    id?: string;
+    title: string;
+    content: string;
+    button_text: string;
+    button_link: string;
+    enabled: boolean;
+};
 
 export const fetchPopup = unstable_cache(
-    async () => {
-        console.log("[PopupService] Fetching popup from PocketBase...");
+    async (): Promise<Popup[]> => {
         try {
-            const result = await pb.collection("popup").getList(1, 1);
-            console.log("[PopupService] Success - items count:", result.items?.length);
-            if (result.items?.length > 0) {
-                console.log("[PopupService] First item:", JSON.stringify(result.items[0], null, 2));
-            } else {
-                console.warn("[PopupService] No items found in 'popup' collection");
-            }
-            return result.items;
+            const popup = await apiFetch<Popup>("/api/popup");
+            return popup ? [popup] : [];
         } catch (error) {
             console.error("[PopupService] Error fetching popup:", error);
-            if (error instanceof Error) {
-                console.error("[PopupService] Error message:", error.message);
-                console.error("[PopupService] Error stack:", error.stack);
-            }
             return [];
         }
     },

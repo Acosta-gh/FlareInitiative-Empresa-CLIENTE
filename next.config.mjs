@@ -1,3 +1,35 @@
+function apiImagePatterns() {
+  const apiUrl = process.env.API_URL || process.env.NEXT_PUBLIC_API_URL || "https://api.flareinitiative.org";
+  const patterns = [
+    {
+      protocol: "http",
+      hostname: "api.flareinitiative.org",
+      pathname: "/api/files/**",
+    },
+    {
+      protocol: "https",
+      hostname: "api.flareinitiative.org",
+      pathname: "/api/files/**",
+    },
+  ];
+
+  try {
+    const parsed = new URL(apiUrl);
+    const pattern = {
+      protocol: parsed.protocol.replace(":", ""),
+      hostname: parsed.hostname,
+      pathname: "/api/files/**",
+    };
+    if (parsed.port) pattern.port = parsed.port;
+    const exists = patterns.some(
+      (item) => item.protocol === pattern.protocol && item.hostname === pattern.hostname && (item.port || "") === (pattern.port || "")
+    );
+    if (!exists) patterns.push(pattern);
+  } catch {}
+
+  return patterns;
+}
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   images: {
@@ -6,16 +38,7 @@ const nextConfig = {
         protocol: "https",
         hostname: "images.unsplash.com",
       },
-      {
-        protocol: "http",
-        hostname: "api.flareinitiative.org",
-        pathname: "/api/files/**",
-      },
-      {
-        protocol: "https",
-        hostname: "api.flareinitiative.org",
-        pathname: "/api/files/**",
-      },
+      ...apiImagePatterns(),
     ],
     formats: ['image/avif', 'image/webp'],
   },

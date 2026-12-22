@@ -6,11 +6,12 @@ type Event = {
     date: string;
     images: string[];
     slug: string;
-    url: string;
+    url?: string | null;
+    highlighted?: boolean;
 };
 
 function FormatDate(date: string) {
-    const newDate = date.split(" ")[0];
+    const newDate = date.includes("T") ? date : date.split(" ")[0];
     const formatted = new Date(newDate).toLocaleDateString();
     return formatted;
 }
