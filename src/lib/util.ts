@@ -51,7 +51,13 @@ export function normalizePbDate(raw: string): string {
     return `${value} 00:00:00.000Z`;
   }
 
-  const normalized = value.includes(" ") ? value.replace(" ", "T") : value;
+  let normalized = value.includes(" ") ? value.replace(" ", "T") : value;
+  if (
+    /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(normalized) &&
+    !/([zZ]|[+-]\d{2}:?\d{2})$/.test(normalized)
+  ) {
+    normalized += "Z";
+  }
   const date = new Date(normalized);
   if (Number.isNaN(date.getTime())) throw new Error("Invalid date format");
   return formatPbDate(date);

@@ -287,6 +287,7 @@ export function importBackup(encrypted: Buffer, password: string) {
   const newUploads = path.join(staging, "uploads");
   fs.mkdirSync(newUploads, { recursive: true });
 
+  try {
   let uploadCount = 0;
   let totalBytes = 0;
   for (const entry of zip.getEntries()) {
@@ -542,4 +543,7 @@ export function importBackup(encrypted: Buffer, password: string) {
       config_imported: Boolean(backup.config),
     },
   };
+  } finally {
+    fs.rmSync(staging, { recursive: true, force: true });
+  }
 }

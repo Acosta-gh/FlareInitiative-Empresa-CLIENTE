@@ -3,6 +3,8 @@ import path from "node:path";
 import { DATA_DIR, UPLOAD_DIR } from "./config";
 import { sanitizeFileStem, randomSuffix } from "./util";
 
+export class StorageValidationError extends Error {}
+
 export function allowedImageExtension(filename: string): string | null {
   const match = /\.([a-z0-9]+)$/i.exec(filename || "");
   if (!match) return null;
@@ -37,9 +39,9 @@ export function saveImageFile(
   bytes: Buffer
 ): string {
   const ext = allowedImageExtension(originalName);
-  if (!ext) throw new Error("Only webp, jpg, png, gif or avif images are allowed");
+  if (!ext) throw new StorageValidationError("Only webp, jpg, png, gif or avif images are allowed");
   if (!looksLikeImage(ext, bytes)) {
-    throw new Error("File content does not match an allowed image format");
+    throw new StorageValidationError("File content does not match an allowed image format");
   }
   const stem = originalName.replace(/\.[^.]+$/, "");
   const filename = `${sanitizeFileStem(stem)}_${randomSuffix(10)}.${ext}`;

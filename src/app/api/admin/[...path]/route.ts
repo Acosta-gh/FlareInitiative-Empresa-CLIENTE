@@ -25,7 +25,7 @@ import {
   saveNewsletterSettings,
   sendEventNewsletter,
 } from "@/lib/newsletter";
-import { removeFiles, removeRecordDir, saveImageFile } from "@/lib/storage";
+import { removeFiles, removeRecordDir, saveImageFile, StorageValidationError } from "@/lib/storage";
 import { BackupValidationError, exportBackup, importBackup } from "@/lib/backup";
 import {
   generateId,
@@ -53,10 +53,13 @@ function errorResponse(error: unknown) {
   if (error instanceof HttpError) {
     return NextResponse.json({ error: error.message }, { status: error.status });
   }
-  if (error instanceof BackupValidationError) {
+  if (error instanceof BackupValidationError || error instanceof StorageValidationError) {
     return NextResponse.json({ error: error.message }, { status: 400 });
   }
   const message = String((error as Error)?.message || error);
+  if (message.includes("ADMIN_PASSWORD is required") || message.includes("SESSION_SECRET must be")) {
+    return NextResponse.json({ error: message }, { status: 500 });
+  }
   if (/UNIQUE constraint failed/i.test(message)) {
     if (/slug/i.test(message)) {
       return NextResponse.json({ error: "A record with that slug already exists" }, { status: 409 });
