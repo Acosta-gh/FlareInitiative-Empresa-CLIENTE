@@ -1,5 +1,5 @@
-import { uploadContentImage } from "../models/contentImages.js";
-import { escapeHtml, toast } from "./dom.js";
+import { api } from "./api.js";
+import { escapeHtml, toast } from "./ui.js";
 
 const richEditors = new Map();
 
@@ -133,7 +133,9 @@ export function createRichEditor(containerId, options = {}) {
     const file = fileInput.files[0];
     if (!file) return;
     try {
-      const result = await uploadContentImage(file);
+      const formData = new FormData();
+      formData.append("file", file);
+      const result = await api("/api/admin/content-images", { method: "POST", body: formData });
       restoreSelection();
       insertHtml(`<img src="${escapeHtml(result.url)}" alt="">`);
       saveSelection();

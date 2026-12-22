@@ -4,10 +4,6 @@ export function setUnauthorizedHandler(handler) {
   unauthorizedHandler = handler;
 }
 
-export function notifyUnauthorized() {
-  if (typeof unauthorizedHandler === "function") unauthorizedHandler();
-}
-
 export async function api(path, options = {}) {
   const response = await fetch(path, {
     credentials: "same-origin",
@@ -20,7 +16,7 @@ export async function api(path, options = {}) {
     : await response.text();
 
   if (response.status === 401 && path !== "/api/admin/login") {
-    notifyUnauthorized();
+    if (unauthorizedHandler) unauthorizedHandler();
     throw new Error("Session expired. Please sign in again.");
   }
 
@@ -45,7 +41,7 @@ export async function apiFetchRaw(path, options = {}) {
     ...options,
   });
   if (response.status === 401) {
-    notifyUnauthorized();
+    if (unauthorizedHandler) unauthorizedHandler();
     throw new Error("Session expired. Please sign in again.");
   }
   return response;
