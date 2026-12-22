@@ -1,0 +1,12 @@
+.git
+.next
+.vercel
+node_modules
+data
+.test-data
+.env
+.env.local
+*.db
+*.zip
+*.enc
+README.md

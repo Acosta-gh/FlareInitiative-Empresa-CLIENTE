@@ -1,4 +1,4 @@
-export const revalidate = 604800;
+export const dynamic = "force-dynamic";
 
 import { Suspense } from "react";
 import { Fade, Slide, AttentionSeeker } from "react-awesome-reveal";

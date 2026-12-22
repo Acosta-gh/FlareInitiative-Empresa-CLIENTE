@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Heart, Phone } from "lucide-react";
 import MathCaptcha from "@/components/shared/MathCaptcha";
@@ -127,9 +128,17 @@ export default function Footer() {
             <p className="text-white/60 text-sm font-brand">
               © {new Date().getFullYear()} The Flare Initiative. All rights reserved.
             </p>
-            <p className="text-white/60 text-sm font-brand flex items-center gap-2">
-              Made with <Heart className="w-4 h-4 text-brand-orange fill-brand-orange" /> for first responders
-            </p>
+            <div className="flex items-center gap-4 flex-wrap justify-center">
+              <p className="text-white/60 text-sm font-brand flex items-center gap-2">
+                Made with <Heart className="w-4 h-4 text-brand-orange fill-brand-orange" /> for first responders
+              </p>
+              <Link
+                href="/admin"
+                className="px-5 py-2.5 bg-brand-orange/10 border border-brand-orange/40 text-brand-orange text-xs uppercase tracking-widest font-semibold rounded hover:bg-brand-orange hover:text-white transition-colors font-brand"
+              >
+                Admin Access
+              </Link>
+            </div>
           </div>
         </div>
       </div>

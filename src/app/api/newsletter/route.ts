@@ -1,9 +1,8 @@
-export const runtime = 'edge';
-
 import { NextResponse } from 'next/server';
 import { Resend } from 'resend';
-import { API_URL } from '@/services/api';
 import { verifyCaptcha } from '@/services/captcha';
+import { addSubscriber } from '@/lib/newsletter';
+import { isValidEmail } from '@/lib/util';
 
 const ALLOWED_ORIGINS = ['https://flareinitiative.org', 'https://www.flareinitiative.org'];
 const ALLOWED_LOCALHOST_PORTS = ['3000', '3001', '3002', '3003', '3004', '3005'];
@@ -97,39 +96,14 @@ export async function POST(request: Request) {
 
     const email = (data.email || '').trim().slice(0, 320);
 
-    if (!email) {
+    if (!email || !isValidEmail(email)) {
       return NextResponse.json({ error: 'Email is required' }, { status: 400 });
     }
 
-    const internalKey = process.env.API_INTERNAL_KEY;
-    if (!internalKey) {
-      console.error('[Newsletter] API_INTERNAL_KEY is missing');
-      return NextResponse.json(
-        { error: 'Subscription service configuration error' },
-        { status: 500 }
-      );
-    }
-
     try {
-      const subscribeResponse = await fetch(`${API_URL}/api/subscribers`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-internal-key': internalKey,
-        },
-        body: JSON.stringify({ email }),
-      });
-
-      if (!subscribeResponse.ok) {
-        const detail = await subscribeResponse.text().catch(() => '');
-        console.error(`[Newsletter] API error (${subscribeResponse.status}):`, detail);
-        return NextResponse.json(
-          { error: 'Failed to save subscription' },
-          { status: 500 }
-        );
-      }
-    } catch (apiError) {
-      console.error('[Newsletter] API request failed:', apiError);
+      addSubscriber(email);
+    } catch (dbError) {
+      console.error('[Newsletter] Failed to save subscription:', dbError);
       return NextResponse.json(
         { error: 'Failed to save subscription' },
         { status: 500 }

@@ -1,6 +1,6 @@
 import { unstable_cache } from "next/cache";
 
-import { apiFetch } from "./api";
+import { listTeam } from "@/lib/content";
 
 const IS_DEV = process.env.NODE_ENV === "development";
 
@@ -12,15 +12,10 @@ export type TeamMember = {
   sort_order?: number;
 };
 
-type TeamResponse = {
-  items: TeamMember[];
-};
-
 export const fetchTeam = unstable_cache(
   async (): Promise<TeamMember[]> => {
     try {
-      const result = await apiFetch<TeamResponse>("/api/team");
-      return result.items || [];
+      return listTeam();
     } catch (error) {
       console.error("[TeamService] Error fetching team:", error);
       return [];

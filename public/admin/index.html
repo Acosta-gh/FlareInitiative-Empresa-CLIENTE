@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Flare Initiative · Admin</title>
+  <link rel="stylesheet" href="/admin/app.css">
+</head>
+<body>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <section id="login-view" class="login-shell hidden">
+    <form id="login-form" class="login-card">
+      <div class="brand-mark">FLARE</div>
+      <h1>Admin Panel</h1>
+      <p class="muted">Enter the admin password to continue.</p>
+      <label for="login-password">Password</label>
+      <input id="login-password" name="password" type="password" autocomplete="current-password" required autofocus>
+      <button type="submit" class="btn btn-primary">Sign in</button>
+      <p id="login-message" class="login-message hidden"></p>
+      <p id="login-error" class="error-text hidden"></p>
+    </form>
+  </section>
+
+  <div id="app-view" class="hidden">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <span class="brand-mark small">FLARE</span>
+          <span class="brand-name">Admin Panel</span>
+        </div>
+        <nav class="tabs" aria-label="Sections">
+          <button class="tab active" data-tab="events">Events</button>
+          <button class="tab" data-tab="team">Team</button>
+          <button class="tab" data-tab="popup">Popup</button>
+          <button class="tab" data-tab="subscribers">Subscribers</button>
+          <button class="tab" data-tab="newsletter">Newsletter</button>
+          <button class="tab" data-tab="settings">Settings</button>
+          <button class="tab" data-tab="backup">Backup</button>
+        </nav>
+        <button id="logout-btn" class="btn btn-ghost">Sign out</button>
+      </div>
+    </header>
+
+    <main class="page">
+      <!-- EVENTS -->
+      <section id="tab-events" class="tab-panel">
+        <div class="panel-head">
+          <div>
+            <h1>Events</h1>
+            <p class="muted">Create, edit and publish calendar events.</p>
+          </div>
+          <button id="new-event-btn" class="btn btn-primary">+ New event</button>
+        </div>
+
+        <div id="events-list" class="stack"></div>
+
+        <div id="event-editor" class="card editor hidden">
+          <div class="editor-head">
+            <h2 id="event-editor-title">New event</h2>
+            <button id="cancel-event-btn" class="btn btn-ghost">Back</button>
+          </div>
+
+          <form id="event-form" class="form-grid">
+            <div class="field span-2">
+              <label for="event-title">Title</label>
+              <input id="event-title" name="title" maxlength="200" required>
+            </div>
+            <div class="field">
+              <label for="event-slug">Slug</label>
+              <input id="event-slug" name="slug" maxlength="99" placeholder="auto-generated-from-title">
+              <small class="hint">Lowercase letters, numbers, dashes and underscores only.</small>
+            </div>
+            <div class="field">
+              <label for="event-date">Date</label>
+              <input id="event-date" name="date" type="date" required>
+            </div>
+            <div class="field span-2">
+              <label for="event-url">External URL (optional)</label>
+              <input id="event-url" name="url" type="url" placeholder="https://...">
+            </div>
+            <div class="field span-2">
+              <label class="checkbox-label">
+                <input id="event-highlighted" name="highlighted" type="checkbox">
+                Featured event
+              </label>
+            </div>
+            <div class="field span-2">
+              <label>Content</label>
+              <div id="event-content-editor" class="rich-editor"></div>
+              <small class="hint">Use the toolbar to format text, add lists, links and images. The editor saves HTML automatically for the website.</small>
+            </div>
+            <div class="form-actions span-2">
+              <button type="submit" class="btn btn-primary" id="save-event-btn">Save event</button>
+            </div>
+          </form>
+
+          <div id="event-images-section" class="images-section hidden">
+            <h3>Images</h3>
+            <p class="muted">You can upload multiple images (webp, jpg, png, gif or avif; max 12 MB each). The order is used in the carousel.</p>
+            <div class="upload-row">
+              <input id="event-images-input" type="file" accept="image/webp,image/jpeg,image/png,image/gif,image/avif" multiple>
+              <button id="upload-event-images-btn" class="btn btn-secondary" type="button">Upload images</button>
+            </div>
+            <div id="event-images-grid" class="image-grid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TEAM -->
+      <section id="tab-team" class="tab-panel hidden">
+        <div class="panel-head">
+          <div>
+            <h1>Team</h1>
+            <p class="muted">Members shown in the About Us section.</p>
+          </div>
+          <button id="new-team-btn" class="btn btn-primary">+ New member</button>
+        </div>
+
+        <div id="team-list" class="team-grid"></div>
+
+        <div id="team-editor" class="card editor hidden">
+          <div class="editor-head">
+            <h2 id="team-editor-title">New member</h2>
+            <button id="cancel-team-btn" class="btn btn-ghost">Back</button>
+          </div>
+          <form id="team-form" class="form-grid">
+            <div class="field">
+              <label for="team-name">Name</label>
+              <input id="team-name" name="name" maxlength="200" required>
+            </div>
+            <div class="field">
+              <label for="team-role">Role</label>
+              <input id="team-role" name="role" maxlength="200" required>
+            </div>
+            <div class="field">
+              <label for="team-sort-order">Order</label>
+              <input id="team-sort-order" name="sort_order" type="number" step="1" value="0">
+            </div>
+            <div class="form-actions span-2">
+              <button type="submit" class="btn btn-primary" id="save-team-btn">Save member</button>
+            </div>
+          </form>
+
+          <div id="team-image-section" class="images-section hidden">
+            <h3>Photo</h3>
+            <div class="upload-row">
+              <input id="team-image-input" type="file" accept="image/webp,image/jpeg,image/png,image/gif,image/avif">
+              <button id="upload-team-image-btn" class="btn btn-secondary" type="button">Upload photo</button>
+              <button id="delete-team-image-btn" class="btn btn-danger-ghost" type="button">Remove photo</button>
+            </div>
+            <div id="team-image-preview" class="team-image-preview"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- POPUP -->
+      <section id="tab-popup" class="tab-panel hidden">
+        <div class="panel-head">
+          <div>
+            <h1>Popup</h1>
+            <p class="muted">Notice shown when entering the site.</p>
+          </div>
+        </div>
+        <form id="popup-form" class="card form-grid">
+          <div class="field span-2">
+            <label for="popup-title">Title</label>
+            <input id="popup-title" maxlength="200">
+          </div>
+          <div class="field span-2">
+            <label>Content</label>
+            <div id="popup-content-editor" class="rich-editor"></div>
+          </div>
+          <div class="field">
+            <label for="popup-button-text">Button text</label>
+            <input id="popup-button-text" maxlength="120">
+          </div>
+          <div class="field">
+            <label for="popup-button-link">Button link</label>
+            <input id="popup-button-link" type="url" placeholder="https://...">
+          </div>
+          <div class="field span-2">
+            <label class="checkbox-label">
+              <input id="popup-enabled" type="checkbox">
+              Popup enabled
+            </label>
+          </div>
+          <div class="form-actions span-2">
+            <button type="submit" class="btn btn-primary">Save popup</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- SUBSCRIBERS -->
+      <section id="tab-subscribers" class="tab-panel hidden">
+        <div class="panel-head">
+          <div>
+            <h1>Subscribers</h1>
+            <p class="muted" id="subscribers-count">Site newsletter.</p>
+          </div>
+          <div class="actions">
+            <a class="btn btn-secondary" href="/api/admin/subscribers/export.csv">Export CSV</a>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="toolbar">
+            <input id="subscribers-search" type="search" placeholder="Search by email...">
+            <form id="subscriber-add-form" class="inline-form">
+              <input id="subscriber-add-email" type="email" placeholder="new@email.com" required>
+              <button class="btn btn-primary" type="submit">Add</button>
+            </form>
+          </div>
+          <div id="subscribers-list" class="table-wrap"></div>
+          <div class="pagination">
+            <button id="subscribers-prev" class="btn btn-ghost" type="button">← Previous</button>
+            <span id="subscribers-page-info" class="muted"></span>
+            <button id="subscribers-next" class="btn btn-ghost" type="button">Next →</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- NEWSLETTER -->
+      <section id="tab-newsletter" class="tab-panel hidden">
+        <div class="panel-head">
+          <div>
+            <h1>Newsletter</h1>
+            <p class="muted">Automatic email sent when an event is created.</p>
+          </div>
+          <span id="resend-status" class="pill"></span>
+        </div>
+        <form id="newsletter-form" class="card form-grid">
+          <div class="field span-2">
+            <label class="checkbox-label">
+              <input id="newsletter-enabled" type="checkbox">
+              Automatically send newsletter when an event is created
+            </label>
+          </div>
+          <div class="field">
+            <label for="newsletter-subject">Subject</label>
+            <input id="newsletter-subject" required>
+          </div>
+          <div class="field">
+            <label for="newsletter-from-name">From name</label>
+            <input id="newsletter-from-name" required>
+          </div>
+          <div class="field span-2">
+            <label for="newsletter-from-email">From email</label>
+            <input id="newsletter-from-email" type="email" required>
+            <small class="hint">Must be a domain verified in Resend. The API key can be set above or via RESEND_API_KEY on the server.</small>
+          </div>
+          <div class="field span-2">
+            <label for="newsletter-resend-key">Resend API key</label>
+            <input id="newsletter-resend-key" type="password" autocomplete="off" placeholder="Leave blank to keep the current key">
+            <small class="hint" id="newsletter-key-hint"></small>
+            <label class="checkbox-label" style="margin-top:0.35rem">
+              <input id="newsletter-clear-key" type="checkbox">
+              Clear the API key stored in the database
+            </label>
+          </div>
+          <div class="field span-2">
+            <label>Email content</label>
+            <div id="newsletter-template-editor" class="rich-editor"></div>
+            <small class="hint">Use the toolbar to format the email and insert images. Placeholders: <code>{{title}}</code>, <code>{{date}}</code>, <code>{{slug}}</code> (buttons in the toolbar insert them).</small>
+          </div>
+          <div class="form-actions span-2">
+            <button type="submit" class="btn btn-primary">Save newsletter</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- SETTINGS -->
+      <section id="tab-settings" class="tab-panel hidden">
+        <div class="panel-head">
+          <div>
+            <h1>Settings</h1>
+            <p class="muted">The backend configures itself automatically. You normally don't need to change anything here.</p>
+          </div>
+        </div>
+
+        <div class="card backup-card">
+          <h2>Automatic configuration</h2>
+          <p class="muted">These values are managed automatically and included in encrypted backups.</p>
+          <ul class="auto-list">
+            <li><strong>Security &amp; sessions:</strong> generated and rotated automatically.</li>
+            <li><strong>Images &amp; links:</strong> served automatically from this site.</li>
+            <li><strong>Newsletter and backups:</strong> handled directly by this site.</li>
+          </ul>
+        </div>
+
+        <details class="card advanced-settings">
+          <summary>Advanced settings</summary>
+          <p class="muted">Only change these if you need to override the automatic behavior.</p>
+          <form id="settings-form" class="form-grid">
+            <div class="field">
+              <label for="settings-session-secret">Session secret</label>
+              <input id="settings-session-secret" type="password" autocomplete="new-password" placeholder="Automatic (leave blank to keep the current secret)">
+              <small class="hint">Private key used to secure admin logins. Generated automatically; changing it signs everyone out.</small>
+            </div>
+            <div class="field span-2">
+              <label class="checkbox-label">
+                <input id="settings-cookie-secure" type="checkbox">
+                Force Secure cookies (recommended behind HTTPS)
+              </label>
+            </div>
+            <div class="form-actions span-2">
+              <button type="submit" class="btn btn-primary">Save advanced settings</button>
+            </div>
+          </form>
+        </details>
+
+        <form id="change-password-form" class="card form-grid">
+          <div class="span-2">
+            <h2>Change admin password</h2>
+            <p class="muted">Backups are encrypted with the admin password, so new backups will use the new password. Existing backups keep their old password: enter it in the backup password field when importing them. Changing the password also signs out other sessions.</p>
+          </div>
+          <div class="field">
+            <label for="change-current-password">Current password</label>
+            <input id="change-current-password" type="password" autocomplete="current-password" required>
+          </div>
+          <div class="field">
+            <label for="change-new-password">New password</label>
+            <input id="change-new-password" type="password" autocomplete="new-password" minlength="8" required>
+          </div>
+          <div class="field">
+            <label for="change-confirm-password">Confirm new password</label>
+            <input id="change-confirm-password" type="password" autocomplete="new-password" minlength="8" required>
+          </div>
+          <div class="form-actions span-2">
+            <button type="submit" class="btn btn-primary">Change password</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- BACKUP -->
+      <section id="tab-backup" class="tab-panel hidden">
+        <div class="panel-head">
+          <div>
+            <h1>Backup &amp; restore</h1>
+            <p class="muted">Export or import ALL content, images and server settings (admin password, session configuration and Resend key). Backups are encrypted with the admin password, so importing a backup restores the configuration automatically.</p>
+          </div>
+        </div>
+
+        <div class="card backup-card">
+          <h2>Export everything</h2>
+          <p class="muted">Creates an encrypted backup file (<code>.zip.enc</code>) containing <code>data.json</code> + all images. It includes events, team, popup, subscribers, newsletter settings, the Resend key and the server configuration. The backup is encrypted with the current admin password (Argon2id + ChaCha20-Poly1305).</p>
+          <div class="form-actions">
+            <button id="export-backup-btn" class="btn btn-primary" type="button">Export ALL (.zip)</button>
+          </div>
+        </div>
+
+        <div class="card backup-card">
+          <h2>Import backup</h2>
+          <div class="warning-box"><strong>Warning:</strong> importing replaces all current data, images and server settings with the backup. You will be <strong>signed out</strong> immediately after the import and must sign in again with the <strong>admin password from the backup</strong>, which becomes the active password. The file must be decryptable with the password entered below (or the current admin password if left blank).</div>
+          <p class="muted">After importing, the configuration is restored automatically.</p>
+          <div class="field">
+            <label for="import-backup-password">Backup password (optional)</label>
+            <input id="import-backup-password" type="password" autocomplete="off" placeholder="Leave blank to use the current admin password">
+            <small class="hint">Use the admin password that was active when the backup was exported. After importing, the backup's server settings (including admin password) will be applied.</small>
+          </div>
+          <div class="upload-row">
+            <input id="import-backup-input" type="file" accept=".enc,.zip.enc,application/octet-stream">
+            <button id="import-backup-btn" class="btn btn-danger" type="button">Import and replace everything</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/admin/app.js"></script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 import { unstable_cache } from "next/cache";
 
-import { apiFetch } from "./api";
+import { getPopup } from "@/lib/content";
 
 const IS_DEV = process.env.NODE_ENV === "development";
 
@@ -16,8 +16,8 @@ export type Popup = {
 export const fetchPopup = unstable_cache(
     async (): Promise<Popup[]> => {
         try {
-            const popup = await apiFetch<Popup>("/api/popup");
-            return popup ? [popup] : [];
+            const popup = getPopup();
+            return popup ? [popup as Popup] : [];
         } catch (error) {
             console.error("[PopupService] Error fetching popup:", error);
             return [];

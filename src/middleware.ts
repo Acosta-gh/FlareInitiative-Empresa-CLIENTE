@@ -128,6 +128,10 @@ export function middleware(request: NextRequest) {
     response.headers.set('X-Robots-Tag', 'noindex, nofollow');
   }
 
+  if (pathname === '/api/health' || pathname.startsWith('/api/files/')) {
+    return response;
+  }
+
   const userAgent = (request.headers.get('user-agent') || '').toLowerCase();
   const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
              request.headers.get('x-real-ip') ||
