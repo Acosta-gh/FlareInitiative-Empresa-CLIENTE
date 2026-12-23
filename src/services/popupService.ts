@@ -1,8 +1,4 @@
-import { unstable_cache } from "next/cache";
-
 import { getPopup } from "@/lib/content";
-
-const IS_DEV = process.env.NODE_ENV === "development";
 
 export type Popup = {
     id?: string;
@@ -13,18 +9,12 @@ export type Popup = {
     enabled: boolean;
 };
 
-export const fetchPopup = unstable_cache(
-    async (): Promise<Popup[]> => {
-        try {
-            const popup = getPopup();
-            return popup ? [popup as Popup] : [];
-        } catch (error) {
-            console.error("[PopupService] Error fetching popup:", error);
-            return [];
-        }
-    },
-    ["popup"],
-    {
-        revalidate: IS_DEV ? 1 : 21600,
+export async function fetchPopup(): Promise<Popup[]> {
+    try {
+        const popup = getPopup();
+        return popup ? [popup as Popup] : [];
+    } catch (error) {
+        console.error("[PopupService] Error fetching popup:", error);
+        return [];
     }
-);
+}

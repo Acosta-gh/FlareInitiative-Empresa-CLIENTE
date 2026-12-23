@@ -1,5 +1,4 @@
 import { NextResponse } from "next/server";
-import { revalidateTag } from "next/cache";
 import { all, get, run } from "@/lib/db";
 import { getSettings, saveSettings, type AppSettings } from "@/lib/settings";
 import {
@@ -189,18 +188,6 @@ function normalizeEventInput(input: any) {
   }
   const highlighted = Boolean(input?.highlighted);
   return { title, slug, url, content, date, highlighted };
-}
-
-function invalidateEvents() {
-  revalidateTag("events", "max");
-  revalidateTag("event", "max");
-}
-
-function invalidateAllContent() {
-  revalidateTag("events", "max");
-  revalidateTag("event", "max");
-  revalidateTag("team", "max");
-  revalidateTag("popup", "max");
 }
 
 function adminEventFromId(id: string) {
@@ -439,7 +426,6 @@ async function handle(request: Request, rawPath: string[]) {
         now,
         now
       );
-      invalidateEvents();
       void sendEventNewsletter({ title: input.title, date: input.date, slug: input.slug }).catch(
         (error) => console.error("[newsletter] send failed:", error)
       );
@@ -468,14 +454,12 @@ async function handle(request: Request, rawPath: string[]) {
         b
       );
       if (result.changes === 0) fail(404, "Event not found");
-      invalidateEvents();
       return NextResponse.json(adminEventFromId(b));
     }
     if (method === "DELETE") {
       const result = run("DELETE FROM events WHERE id = ?", b);
       if (result.changes === 0) fail(404, "Event not found");
       removeRecordDir("events", b);
-      invalidateEvents();
       return NextResponse.json({ success: true });
     }
   }
@@ -495,7 +479,6 @@ async function handle(request: Request, rawPath: string[]) {
       removeFiles("events", b, saved);
       throw error;
     }
-    invalidateEvents();
     return NextResponse.json(adminEventFromId(b));
   }
 
@@ -513,7 +496,6 @@ async function handle(request: Request, rawPath: string[]) {
       fail(400, "Image list does not match the current images");
     }
     run("UPDATE events SET images = ?, updated = ? WHERE id = ?", JSON.stringify(nextImages), nowPb(), b);
-    invalidateEvents();
     return NextResponse.json(adminEventFromId(b));
   }
 
@@ -526,7 +508,6 @@ async function handle(request: Request, rawPath: string[]) {
     const next = current.filter((item) => item !== d);
     run("UPDATE events SET images = ?, updated = ? WHERE id = ?", JSON.stringify(next), nowPb(), b);
     removeFiles("events", b, [d]);
-    invalidateEvents();
     return NextResponse.json(adminEventFromId(b));
   }
 
@@ -561,7 +542,6 @@ async function handle(request: Request, rawPath: string[]) {
         now,
         now
       );
-      revalidateTag("team", "max");
       return NextResponse.json(adminTeamFromId(id), { status: 201 });
     }
   }
@@ -588,14 +568,12 @@ async function handle(request: Request, rawPath: string[]) {
         nowPb(),
         b
       );
-      revalidateTag("team", "max");
       return NextResponse.json(adminTeamFromId(b));
     }
     if (method === "DELETE") {
       const result = run("DELETE FROM team WHERE id = ?", b);
       if (result.changes === 0) fail(404, "Team member not found");
       removeRecordDir("team", b);
-      revalidateTag("team", "max");
       return NextResponse.json({ success: true });
     }
   }
@@ -616,13 +594,11 @@ async function handle(request: Request, rawPath: string[]) {
       if (existing.image_file && existing.image_file !== filename) {
         removeFiles("team", b, [existing.image_file]);
       }
-      revalidateTag("team", "max");
       return NextResponse.json(adminTeamFromId(b));
     }
     if (method === "DELETE") {
       run("UPDATE team SET image = NULL, updated = ? WHERE id = ?", nowPb(), b);
       if (existing.image_file) removeFiles("team", b, [existing.image_file]);
-      revalidateTag("team", "max");
       return NextResponse.json(adminTeamFromId(b));
     }
   }
@@ -630,7 +606,6 @@ async function handle(request: Request, rawPath: string[]) {
   if (a === "popup" && b === undefined) {
     requireAdmin(request);
     if (method === "GET") {
-      revalidateTag("popup", "max");
       return NextResponse.json({ item: getPopup() });
     }
     if (method === "PUT") {
@@ -670,7 +645,6 @@ async function handle(request: Request, rawPath: string[]) {
           now
         );
       }
-      revalidateTag("popup", "max");
       return NextResponse.json({ item: getPopup() });
     }
   }
@@ -718,7 +692,6 @@ async function handle(request: Request, rawPath: string[]) {
     const password = typeof passwordValue === "string" ? passwordValue.trim() : "";
     if (!password) fail(400, "Enter the password used when the backup was exported.");
     const result = importBackup(Buffer.from(await file.arrayBuffer()), password);
-    invalidateAllContent();
     const active = getSettings();
     return withCookie(
       200,
