@@ -15,6 +15,7 @@ import { initSubscribers, loadSubscribers } from "./subscribers.js";
 import { initNewsletter, loadNewsletter } from "./newsletter.js";
 import { initSettings, loadSettings } from "./settings.js";
 import { initBackup } from "./backup.js";
+import { loadLimits } from "./limits.js";
 
 let currentTab = "events";
 
@@ -52,6 +53,7 @@ async function init() {
       });
       showAppView();
       switchTab(currentTab);
+      loadLimits();
     } catch (error) {
       setLoginError(error.message);
     }
@@ -73,6 +75,7 @@ async function init() {
     if (session.authenticated) {
       showAppView();
       switchTab(currentTab);
+      loadLimits();
     } else {
       showLoginView();
     }

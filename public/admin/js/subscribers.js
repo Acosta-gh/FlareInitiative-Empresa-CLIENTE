@@ -1,5 +1,6 @@
 import { api, jsonRequest } from "./api.js";
 import { $, escapeHtml, toast } from "./ui.js";
+import { loadLimits } from "./limits.js";
 
 const subscribersState = {
   items: [],
@@ -68,8 +69,10 @@ async function addSubscriber(formEvent) {
     toast(data.created ? "Subscriber added" : "That email is already subscribed");
     input.value = "";
     await loadSubscribers(1);
+    loadLimits();
   } catch (error) {
     toast(error.message, true);
+    loadLimits();
   }
 }
 
@@ -79,8 +82,10 @@ async function deleteSubscriber(id) {
     await api(`/api/admin/subscribers/${encodeURIComponent(id)}`, { method: "DELETE" });
     toast("Subscriber deleted");
     await loadSubscribers();
+    loadLimits();
   } catch (error) {
     toast(error.message, true);
+    loadLimits();
   }
 }
 

@@ -1,5 +1,6 @@
 import { api } from "./api.js";
 import { escapeHtml, toast } from "./ui.js";
+import { isStorageFull, loadLimits } from "./limits.js";
 
 const richEditors = new Map();
 
@@ -107,6 +108,10 @@ export function createRichEditor(containerId, options = {}) {
   });
   addButton("Image", "Upload and insert image", () => {
     saveSelection();
+    if (isStorageFull()) {
+      toast("Storage limit reached (max 1 GB). Delete some images before uploading more.", true);
+      return;
+    }
     fileInput.value = "";
     fileInput.click();
   });
@@ -132,6 +137,11 @@ export function createRichEditor(containerId, options = {}) {
   fileInput.addEventListener("change", async () => {
     const file = fileInput.files[0];
     if (!file) return;
+    if (isStorageFull()) {
+      toast("Storage limit reached (max 1 GB). Delete some images before uploading more.", true);
+      fileInput.value = "";
+      return;
+    }
     try {
       const formData = new FormData();
       formData.append("file", file);
@@ -143,6 +153,7 @@ export function createRichEditor(containerId, options = {}) {
       toast("Image inserted");
     } catch (error) {
       toast(error.message, true);
+      loadLimits();
     } finally {
       fileInput.value = "";
     }

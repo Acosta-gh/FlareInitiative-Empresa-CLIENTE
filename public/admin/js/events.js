@@ -1,6 +1,7 @@
 import { api, jsonRequest } from "./api.js";
 import { $, escapeHtml, toast } from "./ui.js";
 import { getEditorHtml, setEditorHtml } from "./richEditor.js";
+import { loadLimits } from "./limits.js";
 
 let events = [];
 let editingEvent = null;
@@ -139,8 +140,10 @@ async function saveEvent(formEvent) {
     if (!isEdit) eventsPage = 1;
     await loadEvents(eventsPage);
     openEventEditor(saved);
+    loadLimits();
   } catch (error) {
     toast(error.message, true);
+    loadLimits();
   } finally {
     saveButton.disabled = false;
   }
@@ -164,8 +167,10 @@ async function uploadEventImages() {
     toast("Images uploaded");
     await loadEvents();
     renderEventImages();
+    loadLimits();
   } catch (error) {
     toast(error.message, true);
+    loadLimits();
   }
 }
 
@@ -198,8 +203,10 @@ async function deleteEventImage(id, filename) {
     toast("Image deleted");
     await loadEvents();
     renderEventImages();
+    loadLimits();
   } catch (error) {
     toast(error.message, true);
+    loadLimits();
   }
 }
 
@@ -210,8 +217,10 @@ async function deleteEvent(id) {
     if (editingEvent?.id === id) closeEventEditor();
     toast("Event deleted");
     await loadEvents(eventsPage);
+    loadLimits();
   } catch (error) {
     toast(error.message, true);
+    loadLimits();
   }
 }
 

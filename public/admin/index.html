@@ -37,6 +37,7 @@
           <button class="tab" data-tab="newsletter">Newsletter</button>
           <button class="tab" data-tab="settings">Settings</button>
         </nav>
+        <div id="storage-status" class="storage-status hidden" title="Storage usage"></div>
         <button id="logout-btn" class="btn btn-ghost">Sign out</button>
       </div>
     </header>
@@ -52,6 +53,8 @@
           <button id="new-event-btn" class="btn btn-primary">+ New event</button>
         </div>
 
+        <p class="limit-info" id="events-limit-info"></p>
+        <div id="events-limit-banner" class="limit-banner hidden" role="alert"></div>
         <div id="events-list" class="stack"></div>
         <div class="pagination">
           <button id="events-prev" class="btn btn-ghost" type="button">← Previous</button>
@@ -106,6 +109,7 @@
               <input id="event-images-input" type="file" accept="image/webp,image/jpeg,image/png,image/gif,image/avif" multiple>
               <button id="upload-event-images-btn" class="btn btn-secondary" type="button">Upload images</button>
             </div>
+            <p class="limit-info storage-info" id="events-storage-info"></p>
             <div id="event-images-grid" class="image-grid"></div>
           </div>
         </div>
@@ -121,6 +125,8 @@
           <button id="new-team-btn" class="btn btn-primary">+ New member</button>
         </div>
 
+        <p class="limit-info" id="team-limit-info"></p>
+        <div id="team-limit-banner" class="limit-banner hidden" role="alert"></div>
         <div id="team-list" class="team-grid"></div>
         <div class="pagination">
           <button id="team-prev" class="btn btn-ghost" type="button">← Previous</button>
@@ -158,6 +164,7 @@
               <button id="upload-team-image-btn" class="btn btn-secondary" type="button">Upload photo</button>
               <button id="delete-team-image-btn" class="btn btn-danger-ghost" type="button">Remove photo</button>
             </div>
+            <p class="limit-info storage-info" id="team-storage-info"></p>
             <div id="team-image-preview" class="team-image-preview"></div>
           </div>
         </div>
@@ -212,12 +219,14 @@
           </div>
         </div>
 
+        <p class="limit-info" id="subscribers-limit-info"></p>
+        <div id="subscribers-limit-banner" class="limit-banner hidden" role="alert"></div>
         <div class="card">
           <div class="toolbar">
             <input id="subscribers-search" type="search" placeholder="Search by email...">
             <form id="subscriber-add-form" class="inline-form">
               <input id="subscriber-add-email" type="email" placeholder="new@email.com" required>
-              <button class="btn btn-primary" type="submit">Add</button>
+              <button id="subscriber-add-btn" class="btn btn-primary" type="submit">Add</button>
             </form>
           </div>
           <div id="subscribers-list" class="table-wrap"></div>

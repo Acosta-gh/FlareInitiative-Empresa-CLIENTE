@@ -1,5 +1,6 @@
 import { api, jsonRequest } from "./api.js";
 import { $, escapeHtml, toast } from "./ui.js";
+import { loadLimits } from "./limits.js";
 
 let team = [];
 let editingTeam = null;
@@ -129,6 +130,7 @@ async function saveTeam(formEvent) {
         editingTeam = saved;
         await loadTeam();
         openTeamEditor(saved);
+        loadLimits();
         toast(`Member saved, but photo upload failed: ${uploadError.message}`, true);
         return;
       }
@@ -138,8 +140,10 @@ async function saveTeam(formEvent) {
     toast(`${isEdit ? "Member updated" : "Member created"}. The public site may take a moment to show changes.`);
     await loadTeam();
     openTeamEditor(saved);
+    loadLimits();
   } catch (error) {
     toast(error.message, true);
+    loadLimits();
   }
 }
 
@@ -156,8 +160,10 @@ async function uploadTeamImage() {
     toast("Photo updated");
     await loadTeam();
     renderTeamImage();
+    loadLimits();
   } catch (error) {
     toast(error.message, true);
+    loadLimits();
   }
 }
 
@@ -172,8 +178,10 @@ async function deleteTeamImage() {
     toast("Photo deleted");
     await loadTeam();
     renderTeamImage();
+    loadLimits();
   } catch (error) {
     toast(error.message, true);
+    loadLimits();
   }
 }
 
@@ -184,8 +192,10 @@ async function deleteTeam(id) {
     if (editingTeam?.id === id) closeTeamEditor();
     toast("Member deleted");
     await loadTeam();
+    loadLimits();
   } catch (error) {
     toast(error.message, true);
+    loadLimits();
   }
 }
 

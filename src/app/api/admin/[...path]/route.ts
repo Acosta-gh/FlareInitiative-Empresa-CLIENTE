@@ -25,9 +25,9 @@ import {
   saveNewsletterSettings,
   sendEventNewsletter,
 } from "@/lib/newsletter";
-import { removeFiles, removeRecordDir, saveImageFile, StorageValidationError } from "@/lib/storage";
+import { removeFiles, removeRecordDir, saveImageFile, storageUsageBytes, StorageValidationError } from "@/lib/storage";
 import { BackupValidationError, exportBackup, importBackup } from "@/lib/backup";
-import { LimitError, MAX_EVENTS, MAX_EVENT_CONTENT_CHARS, MAX_TEAM_MEMBERS } from "@/lib/limits";
+import { LimitError, MAX_EVENTS, MAX_EVENT_CONTENT_CHARS, MAX_STORAGE_BYTES, MAX_SUBSCRIBERS, MAX_TEAM_MEMBERS } from "@/lib/limits";
 import {
   generateId,
   generateSecretHex,
@@ -356,6 +356,19 @@ async function handle(request: Request, rawPath: string[]) {
     );
   }
 
+  if (a === "limits" && b === undefined && method === "GET") {
+    requireAdmin(request);
+    const eventsUsed = Number(get<{ count: number }>("SELECT COUNT(*) as count FROM events")?.count || 0);
+    const teamUsed = Number(get<{ count: number }>("SELECT COUNT(*) as count FROM team")?.count || 0);
+    const subscribersUsed = Number(get<{ count: number }>("SELECT COUNT(*) as count FROM subscribers")?.count || 0);
+    return NextResponse.json({
+      storage: { usedBytes: storageUsageBytes(), maxBytes: MAX_STORAGE_BYTES },
+      events: { used: eventsUsed, max: MAX_EVENTS },
+      team: { used: teamUsed, max: MAX_TEAM_MEMBERS },
+      subscribers: { used: subscribersUsed, max: MAX_SUBSCRIBERS },
+    });
+  }
+
   if (a === "newsletter" && b === undefined) {
     requireAdmin(request);
     if (method === "GET") {
@@ -509,7 +522,7 @@ async function handle(request: Request, rawPath: string[]) {
     const saved: string[] = [];
     try {
       for (const upload of uploads) {
-        saved.push(saveImageFile("events", b, upload.originalName, upload.bytes));
+        saved.push(await saveImageFile("events", b, upload.originalName, upload.bytes));
       }
       const images = [...(event.image_files || []), ...saved];
       run("UPDATE events SET images = ?, updated = ? WHERE id = ?", JSON.stringify(images), nowPb(), b);
@@ -630,7 +643,7 @@ async function handle(request: Request, rawPath: string[]) {
     if (method === "POST") {
       const uploads = await readMultipartFiles(request);
       if (uploads.length !== 1) fail(400, "Upload exactly one image");
-      const filename = saveImageFile("team", b, uploads[0].originalName, uploads[0].bytes);
+      const filename = await saveImageFile("team", b, uploads[0].originalName, uploads[0].bytes);
       try {
         run("UPDATE team SET image = ?, updated = ? WHERE id = ?", filename, nowPb(), b);
       } catch (error) {
@@ -703,7 +716,7 @@ async function handle(request: Request, rawPath: string[]) {
     requireAdmin(request);
     const uploads = await readMultipartFiles(request);
     if (uploads.length !== 1) fail(400, "Upload exactly one image");
-    const filename = saveImageFile("content", "inline", uploads[0].originalName, uploads[0].bytes);
+    const filename = await saveImageFile("content", "inline", uploads[0].originalName, uploads[0].bytes);
     return NextResponse.json({
       url: `/api/files/content/inline/${filename}`,
       filename,

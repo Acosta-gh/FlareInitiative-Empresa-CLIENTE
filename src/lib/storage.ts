@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import sharp from "sharp";
 import { DATA_DIR, DB_PATH, UPLOAD_DIR } from "./config";
 import { MAX_STORAGE_BYTES } from "./limits";
 import { sanitizeFileStem, randomSuffix } from "./util";
@@ -62,23 +63,47 @@ export function looksLikeImage(ext: string, bytes: Buffer): boolean {
   }
 }
 
-export function saveImageFile(
-  collection: string,
-  recordId: string,
-  originalName: string,
-  bytes: Buffer
-): string {
+export async function convertImageToWebp(bytes: Buffer, originalName: string): Promise<Buffer> {
   const ext = allowedImageExtension(originalName);
   if (!ext) throw new StorageValidationError("Only webp, jpg, png, gif or avif images are allowed");
   if (!looksLikeImage(ext, bytes)) {
     throw new StorageValidationError("File content does not match an allowed image format");
   }
-  assertStorageAvailable(bytes.length);
+
+  try {
+    const output = await sharp(bytes, { animated: ext === "gif" })
+      .rotate()
+      .resize({ width: 1920, height: 1920, fit: "inside", withoutEnlargement: true })
+      .webp({ quality: 80, effort: 4 })
+      .toBuffer();
+
+    if (
+      output.length < 12 ||
+      output.subarray(0, 4).toString() !== "RIFF" ||
+      output.subarray(8, 12).toString() !== "WEBP"
+    ) {
+      throw new Error("Invalid webp output");
+    }
+    if (ext === "webp" && output.length >= bytes.length) return bytes;
+    return output;
+  } catch {
+    throw new StorageValidationError("Could not process image. Please upload a valid image file.");
+  }
+}
+
+export async function saveImageFile(
+  collection: string,
+  recordId: string,
+  originalName: string,
+  bytes: Buffer
+): Promise<string> {
+  const output = await convertImageToWebp(bytes, originalName);
+  assertStorageAvailable(output.length);
   const stem = originalName.replace(/\.[^.]+$/, "");
-  const filename = `${sanitizeFileStem(stem)}_${randomSuffix(10)}.${ext}`;
+  const filename = `${sanitizeFileStem(stem)}_${randomSuffix(10)}.webp`;
   const dir = path.join(UPLOAD_DIR, collection, recordId);
   fs.mkdirSync(dir, { recursive: true });
-  fs.writeFileSync(path.join(dir, filename), bytes);
+  fs.writeFileSync(path.join(dir, filename), output);
   return filename;
 }
 
