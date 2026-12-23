@@ -39,9 +39,11 @@ COPY --from=builder /app/.next/static ./.next/static
 COPY --from=builder /app/scripts ./scripts
 COPY --from=builder /tmp/adm-zip ./node_modules/adm-zip
 
+RUN mkdir -p /app/.next/cache \
+    && chown -R nextjs:nodejs /app /data
+
 USER nextjs
 EXPOSE 3000
-VOLUME ["/data"]
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
   CMD node -e "const p=process.env.PORT||3000; fetch('http://127.0.0.1:'+p+'/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
