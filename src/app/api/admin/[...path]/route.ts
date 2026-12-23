@@ -314,7 +314,7 @@ async function handle(request: Request, rawPath: string[]) {
     const input = await readJson(request);
     const current = getSettings();
     if (!passwordMatches(String(input?.current_password || ""), current.adminPassword)) {
-      fail(401, "Current password is incorrect");
+      fail(400, "Current password is incorrect");
     }
     const newPassword = String(input?.new_password || "").trim();
     if (newPassword.length < 8) fail(400, "New password must be at least 8 characters");
