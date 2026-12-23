@@ -290,9 +290,6 @@ th { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; colo
 .login-message { color: var(--brand-blue); font-size: 0.9rem; margin: 0.25rem 0 0; background: #eef2f8; padding: 0.55rem 0.65rem; border-radius: 8px; }
 .warning-box { border: 1px solid #e7c3be; background: #fdf1ef; color: #8a2f25; border-radius: 9px; padding: 0.7rem 0.8rem; font-size: 0.9rem; line-height: 1.45; }
 
-.auto-list { margin: 0.5rem 0 0; padding-left: 1.2rem; color: var(--muted); }
-.auto-list li { margin: 0.3rem 0; }
-.auto-list strong { color: var(--ink); }
 .advanced-settings summary { cursor: pointer; font-weight: 700; font-size: 1rem; }
 .advanced-settings[open] summary { margin-bottom: 0.35rem; }
 .advanced-settings form { margin-top: 1rem; }
