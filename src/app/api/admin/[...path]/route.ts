@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { all, get, run } from "@/lib/db";
 import { getSettings, saveSettings, type AppSettings } from "@/lib/settings";
 import {
@@ -188,6 +189,28 @@ function normalizeEventInput(input: any) {
   }
   const highlighted = Boolean(input?.highlighted);
   return { title, slug, url, content, date, highlighted };
+}
+
+function invalidateEvents() {
+  revalidateTag("events", { expire: 0 });
+  revalidateTag("event", { expire: 0 });
+  revalidatePath("/calendar");
+  revalidatePath("/event/[slug]", "page");
+}
+
+function invalidateTeam() {
+  revalidateTag("team", { expire: 0 });
+  revalidatePath("/about");
+}
+
+function invalidatePopup() {
+  revalidateTag("popup", { expire: 0 });
+}
+
+function invalidateAllContent() {
+  invalidateEvents();
+  invalidateTeam();
+  invalidatePopup();
 }
 
 function adminEventFromId(id: string) {
@@ -426,6 +449,7 @@ async function handle(request: Request, rawPath: string[]) {
         now,
         now
       );
+      invalidateEvents();
       void sendEventNewsletter({ title: input.title, date: input.date, slug: input.slug }).catch(
         (error) => console.error("[newsletter] send failed:", error)
       );
@@ -454,12 +478,14 @@ async function handle(request: Request, rawPath: string[]) {
         b
       );
       if (result.changes === 0) fail(404, "Event not found");
+      invalidateEvents();
       return NextResponse.json(adminEventFromId(b));
     }
     if (method === "DELETE") {
       const result = run("DELETE FROM events WHERE id = ?", b);
       if (result.changes === 0) fail(404, "Event not found");
       removeRecordDir("events", b);
+      invalidateEvents();
       return NextResponse.json({ success: true });
     }
   }
@@ -479,6 +505,7 @@ async function handle(request: Request, rawPath: string[]) {
       removeFiles("events", b, saved);
       throw error;
     }
+    invalidateEvents();
     return NextResponse.json(adminEventFromId(b));
   }
 
@@ -496,6 +523,7 @@ async function handle(request: Request, rawPath: string[]) {
       fail(400, "Image list does not match the current images");
     }
     run("UPDATE events SET images = ?, updated = ? WHERE id = ?", JSON.stringify(nextImages), nowPb(), b);
+    invalidateEvents();
     return NextResponse.json(adminEventFromId(b));
   }
 
@@ -508,6 +536,7 @@ async function handle(request: Request, rawPath: string[]) {
     const next = current.filter((item) => item !== d);
     run("UPDATE events SET images = ?, updated = ? WHERE id = ?", JSON.stringify(next), nowPb(), b);
     removeFiles("events", b, [d]);
+    invalidateEvents();
     return NextResponse.json(adminEventFromId(b));
   }
 
@@ -542,6 +571,7 @@ async function handle(request: Request, rawPath: string[]) {
         now,
         now
       );
+      invalidateTeam();
       return NextResponse.json(adminTeamFromId(id), { status: 201 });
     }
   }
@@ -568,12 +598,14 @@ async function handle(request: Request, rawPath: string[]) {
         nowPb(),
         b
       );
+      invalidateTeam();
       return NextResponse.json(adminTeamFromId(b));
     }
     if (method === "DELETE") {
       const result = run("DELETE FROM team WHERE id = ?", b);
       if (result.changes === 0) fail(404, "Team member not found");
       removeRecordDir("team", b);
+      invalidateTeam();
       return NextResponse.json({ success: true });
     }
   }
@@ -594,11 +626,13 @@ async function handle(request: Request, rawPath: string[]) {
       if (existing.image_file && existing.image_file !== filename) {
         removeFiles("team", b, [existing.image_file]);
       }
+      invalidateTeam();
       return NextResponse.json(adminTeamFromId(b));
     }
     if (method === "DELETE") {
       run("UPDATE team SET image = NULL, updated = ? WHERE id = ?", nowPb(), b);
       if (existing.image_file) removeFiles("team", b, [existing.image_file]);
+      invalidateTeam();
       return NextResponse.json(adminTeamFromId(b));
     }
   }
@@ -606,6 +640,7 @@ async function handle(request: Request, rawPath: string[]) {
   if (a === "popup" && b === undefined) {
     requireAdmin(request);
     if (method === "GET") {
+      invalidatePopup();
       return NextResponse.json({ item: getPopup() });
     }
     if (method === "PUT") {
@@ -645,6 +680,7 @@ async function handle(request: Request, rawPath: string[]) {
           now
         );
       }
+      invalidatePopup();
       return NextResponse.json({ item: getPopup() });
     }
   }
@@ -692,6 +728,7 @@ async function handle(request: Request, rawPath: string[]) {
     const password = typeof passwordValue === "string" ? passwordValue.trim() : "";
     if (!password) fail(400, "Enter the password used when the backup was exported.");
     const result = importBackup(Buffer.from(await file.arrayBuffer()), password);
+    invalidateAllContent();
     const active = getSettings();
     return withCookie(
       200,
