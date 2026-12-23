@@ -25,7 +25,10 @@ ENV NODE_ENV=production \
     DATA_DIR=/data \
     UPLOAD_DIR=/data/uploads
 
-RUN groupadd --system --gid 1001 nodejs \
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends curl ca-certificates \
+    && rm -rf /var/lib/apt/lists/* \
+    && groupadd --system --gid 1001 nodejs \
     && useradd --system --uid 1001 --gid nodejs --create-home nextjs \
     && mkdir -p /data/uploads \
     && chown -R nextjs:nodejs /data /app
