@@ -15,9 +15,9 @@ import {
   getEventByIdAdmin,
   getPopup,
   getTeamById,
-  listEventsAdmin,
+  listEventsAdminPage,
   listSubscribers,
-  rowToTeam,
+  listTeamAdminPage,
 } from "@/lib/content";
 import {
   addSubscriber,
@@ -27,6 +27,7 @@ import {
 } from "@/lib/newsletter";
 import { removeFiles, removeRecordDir, saveImageFile, StorageValidationError } from "@/lib/storage";
 import { BackupValidationError, exportBackup, importBackup } from "@/lib/backup";
+import { LimitError, MAX_EVENTS, MAX_EVENT_CONTENT_CHARS, MAX_TEAM_MEMBERS } from "@/lib/limits";
 import {
   generateId,
   generateSecretHex,
@@ -100,7 +101,11 @@ function errorResponse(error: unknown) {
   if (error instanceof HttpError) {
     return NextResponse.json({ error: error.message }, { status: error.status });
   }
-  if (error instanceof BackupValidationError || error instanceof StorageValidationError) {
+  if (
+    error instanceof BackupValidationError ||
+    error instanceof StorageValidationError ||
+    error instanceof LimitError
+  ) {
     return NextResponse.json({ error: error.message }, { status: 400 });
   }
   const message = String((error as Error)?.message || error);
@@ -181,6 +186,9 @@ function normalizeEventInput(input: any) {
 
   const url = String(input?.url || "").trim();
   const content = String(input?.content || "");
+  if (content.length > MAX_EVENT_CONTENT_CHARS) {
+    fail(400, `Content is too long (max ${MAX_EVENT_CONTENT_CHARS} characters)`);
+  }
   let date: string;
   try {
     date = normalizePbDate(String(input?.date || ""));
@@ -429,10 +437,14 @@ async function handle(request: Request, rawPath: string[]) {
   if (a === "events" && b === undefined) {
     requireAdmin(request);
     if (method === "GET") {
-      const items = listEventsAdmin();
-      return NextResponse.json({ items, totalItems: items.length });
+      const url = new URL(request.url);
+      const page = Number(url.searchParams.get("page") || "1");
+      const perPage = Number(url.searchParams.get("perPage") || "10");
+      return NextResponse.json(listEventsAdminPage(page, perPage));
     }
     if (method === "POST") {
+      const count = Number(get<{ count: number }>("SELECT COUNT(*) as count FROM events")?.count || 0);
+      if (count >= MAX_EVENTS) fail(400, `Event limit reached (max ${MAX_EVENTS}).`);
       const input = normalizeEventInput(await readJson(request));
       const id = generateId();
       const now = nowPb();
@@ -543,12 +555,14 @@ async function handle(request: Request, rawPath: string[]) {
   if (a === "team" && b === undefined) {
     requireAdmin(request);
     if (method === "GET") {
-      const items = all<any>(
-        "SELECT id, name, role, image, sort_order, created, updated FROM team ORDER BY sort_order ASC, created ASC"
-      ).map(rowToTeam);
-      return NextResponse.json({ items });
+      const url = new URL(request.url);
+      const page = Number(url.searchParams.get("page") || "1");
+      const perPage = Number(url.searchParams.get("perPage") || "12");
+      return NextResponse.json(listTeamAdminPage(page, perPage));
     }
     if (method === "POST") {
+      const count = Number(get<{ count: number }>("SELECT COUNT(*) as count FROM team")?.count || 0);
+      if (count >= MAX_TEAM_MEMBERS) fail(400, `Team member limit reached (max ${MAX_TEAM_MEMBERS}).`);
       const input = await readJson(request);
       const name = String(input?.name || "").trim();
       const role = String(input?.role || "").trim();

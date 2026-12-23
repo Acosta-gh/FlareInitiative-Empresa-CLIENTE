@@ -48,6 +48,8 @@ export async function loadSubscribers(page = subscribersState.page) {
   if (subscribersState.q) params.set("q", subscribersState.q);
   try {
     const data = await api(`/api/admin/subscribers?${params.toString()}`);
+    if (data.totalPages > 0 && page > data.totalPages) return loadSubscribers(data.totalPages);
+    if (data.totalPages === 0 && page !== 1) return loadSubscribers(1);
     Object.assign(subscribersState, data, { q: subscribersState.q });
     renderSubscribers();
   } catch (error) {

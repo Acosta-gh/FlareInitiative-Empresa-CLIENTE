@@ -140,11 +140,24 @@ export function getEventByIdAdmin(id: string): AdminEvent | null {
   return row ? rowToAdminEvent(row) : null;
 }
 
-export function listEventsAdmin(): AdminEvent[] {
-  return all(
+export function listEventsAdminPage(page = 1, perPage = 10) {
+  const safePage = Math.max(1, Math.floor(Number(page) || 1));
+  const safePerPage = Math.min(100, Math.max(1, Math.floor(Number(perPage) || 10)));
+  const offset = (safePage - 1) * safePerPage;
+  const totalItems = Number(get<{ count: number }>("SELECT COUNT(*) as count FROM events")?.count || 0);
+  const items = all(
     `SELECT id, title, slug, url, content, date, highlighted, images, created, updated
-     FROM events ORDER BY date DESC, created DESC`
+     FROM events ORDER BY date DESC, created DESC LIMIT ? OFFSET ?`,
+    safePerPage,
+    offset
   ).map(rowToAdminEvent);
+  return {
+    items,
+    page: safePage,
+    perPage: safePerPage,
+    totalItems,
+    totalPages: totalItems === 0 ? 0 : Math.ceil(totalItems / safePerPage),
+  };
 }
 
 export function listTeam(): PublicTeamMember[] {
@@ -152,6 +165,26 @@ export function listTeam(): PublicTeamMember[] {
     `SELECT id, name, role, image, sort_order, created, updated
      FROM team ORDER BY sort_order ASC, created ASC`
   ).map(rowToTeam);
+}
+
+export function listTeamAdminPage(page = 1, perPage = 12) {
+  const safePage = Math.max(1, Math.floor(Number(page) || 1));
+  const safePerPage = Math.min(100, Math.max(1, Math.floor(Number(perPage) || 12)));
+  const offset = (safePage - 1) * safePerPage;
+  const totalItems = Number(get<{ count: number }>("SELECT COUNT(*) as count FROM team")?.count || 0);
+  const items = all(
+    `SELECT id, name, role, image, sort_order, created, updated
+     FROM team ORDER BY sort_order ASC, created ASC LIMIT ? OFFSET ?`,
+    safePerPage,
+    offset
+  ).map(rowToTeam);
+  return {
+    items,
+    page: safePage,
+    perPage: safePerPage,
+    totalItems,
+    totalPages: totalItems === 0 ? 0 : Math.ceil(totalItems / safePerPage),
+  };
 }
 
 export function getTeamById(id: string): PublicTeamMember | null {

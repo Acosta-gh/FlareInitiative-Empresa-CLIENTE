@@ -1,4 +1,5 @@
 import { all, get, run } from "./db";
+import { LimitError, MAX_SUBSCRIBERS } from "./limits";
 import { generateId, htmlEscape, nowPb } from "./util";
 
 export type NewsletterSettings = {
@@ -61,6 +62,10 @@ export function addSubscriber(email: string): boolean {
     normalized
   );
   if (existing) return false;
+  const count = Number(get<{ count: number }>("SELECT COUNT(*) as count FROM subscribers")?.count || 0);
+  if (count >= MAX_SUBSCRIBERS) {
+    throw new LimitError(`Subscriber limit reached (max ${MAX_SUBSCRIBERS}).`);
+  }
   const now = nowPb();
   run(
     "INSERT INTO subscribers (id, email, created, updated) VALUES (?, ?, ?, ?)",

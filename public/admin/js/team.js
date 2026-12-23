@@ -3,6 +3,10 @@ import { $, escapeHtml, toast } from "./ui.js";
 
 let team = [];
 let editingTeam = null;
+let teamPage = 1;
+let teamTotalPages = 0;
+let teamTotal = 0;
+const TEAM_PER_PAGE = 12;
 
 function renderTeam() {
   const container = $("#team-list");
@@ -26,11 +30,24 @@ function renderTeam() {
     </article>`).join("");
 }
 
-export async function loadTeam() {
+function renderTeamPagination(data) {
+  teamTotalPages = data.totalPages || 0;
+  $("#team-page-info").textContent =
+    data.totalItems > 0 ? `Page ${data.page} of ${data.totalPages} (${data.totalItems} total)` : "No team members";
+  $("#team-prev").disabled = data.page <= 1;
+  $("#team-next").disabled = data.totalPages === 0 || data.page >= data.totalPages;
+}
+
+export async function loadTeam(page = teamPage) {
   try {
-    const data = await api("/api/admin/team");
+    const data = await api(`/api/admin/team?page=${page}&perPage=${TEAM_PER_PAGE}`);
+    if (data.totalPages > 0 && page > data.totalPages) return loadTeam(data.totalPages);
+    if (data.totalPages === 0 && page !== 1) return loadTeam(1);
     team = data.items || [];
+    teamPage = data.page || page;
+    teamTotal = data.totalItems || 0;
     renderTeam();
+    renderTeamPagination(data);
   } catch (error) {
     toast(error.message, true);
   }
@@ -69,7 +86,7 @@ function openTeamEditor(member = null) {
   $("#team-editor-title").textContent = member ? "Edit member" : "New member";
   $("#team-name").value = member?.name || "";
   $("#team-role").value = member?.role || "";
-  $("#team-sort-order").value = member?.sort_order ?? team.length;
+  $("#team-sort-order").value = member?.sort_order ?? teamTotal;
   $("#team-image-input").value = "";
   renderTeamImage();
   $("#team-editor").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -179,6 +196,12 @@ export function initTeam() {
   $("#upload-team-image-btn").addEventListener("click", uploadTeamImage);
   $("#delete-team-image-btn").addEventListener("click", deleteTeamImage);
   $("#team-image-input").addEventListener("change", renderTeamImage);
+  $("#team-prev").addEventListener("click", () => {
+    if (teamPage > 1) loadTeam(teamPage - 1);
+  });
+  $("#team-next").addEventListener("click", () => {
+    if (teamPage < teamTotalPages) loadTeam(teamPage + 1);
+  });
 
   document.addEventListener("click", (event) => {
     const target = event.target.closest("[data-action]");

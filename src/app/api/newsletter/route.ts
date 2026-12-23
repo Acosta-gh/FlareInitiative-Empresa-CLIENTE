@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { Resend } from 'resend';
 import { verifyCaptcha } from '@/services/captcha';
 import { addSubscriber } from '@/lib/newsletter';
+import { LimitError } from '@/lib/limits';
 import { isValidEmail } from '@/lib/util';
 
 const ALLOWED_ORIGINS = ['https://flareinitiative.org', 'https://www.flareinitiative.org'];
@@ -103,6 +104,9 @@ export async function POST(request: Request) {
     try {
       addSubscriber(email);
     } catch (dbError) {
+      if (dbError instanceof LimitError) {
+        return NextResponse.json({ error: dbError.message }, { status: 400 });
+      }
       console.error('[Newsletter] Failed to save subscription:', dbError);
       return NextResponse.json(
         { error: 'Failed to save subscription' },

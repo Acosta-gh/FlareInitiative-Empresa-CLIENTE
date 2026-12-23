@@ -1,9 +1,39 @@
 import fs from "node:fs";
 import path from "node:path";
-import { DATA_DIR, UPLOAD_DIR } from "./config";
+import { DATA_DIR, DB_PATH, UPLOAD_DIR } from "./config";
+import { MAX_STORAGE_BYTES } from "./limits";
 import { sanitizeFileStem, randomSuffix } from "./util";
 
 export class StorageValidationError extends Error {}
+
+function directoryBytes(dir: string): number {
+  if (!fs.existsSync(dir)) return 0;
+  let total = 0;
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) total += directoryBytes(full);
+    else if (entry.isFile()) total += fs.statSync(full).size;
+  }
+  return total;
+}
+
+export function storageUsageBytes(): number {
+  let total = directoryBytes(UPLOAD_DIR);
+  for (const file of [DB_PATH, `${DB_PATH}-wal`, `${DB_PATH}-shm`]) {
+    try {
+      if (fs.existsSync(file)) total += fs.statSync(file).size;
+    } catch {}
+  }
+  return total;
+}
+
+export function assertStorageAvailable(additionalBytes: number) {
+  if (storageUsageBytes() + additionalBytes > MAX_STORAGE_BYTES) {
+    throw new StorageValidationError(
+      "Storage limit reached (max 1 GB). Delete some images before uploading more."
+    );
+  }
+}
 
 export function allowedImageExtension(filename: string): string | null {
   const match = /\.([a-z0-9]+)$/i.exec(filename || "");
@@ -43,6 +73,7 @@ export function saveImageFile(
   if (!looksLikeImage(ext, bytes)) {
     throw new StorageValidationError("File content does not match an allowed image format");
   }
+  assertStorageAvailable(bytes.length);
   const stem = originalName.replace(/\.[^.]+$/, "");
   const filename = `${sanitizeFileStem(stem)}_${randomSuffix(10)}.${ext}`;
   const dir = path.join(UPLOAD_DIR, collection, recordId);

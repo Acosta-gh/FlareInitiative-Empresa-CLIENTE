@@ -5,6 +5,7 @@ import AdmZip from "adm-zip";
 import { DATA_DIR, UPLOAD_DIR } from "./config";
 import { all, get, run, transaction } from "./db";
 import { getSettings, saveSettings } from "./settings";
+import { MAX_EVENTS, MAX_STORAGE_BYTES, MAX_SUBSCRIBERS, MAX_TEAM_MEMBERS } from "./limits";
 import { loadNewsletterSettings } from "./newsletter";
 import { collectFilesRecursive } from "./storage";
 import { generateId, generateSecretHex, isSafeComponent, isValidEmail, normalizePbDate, nowPb } from "./util";
@@ -302,9 +303,9 @@ export function importBackup(encrypted: Buffer, password: string) {
       throw new BackupValidationError(`Image ${name} is too large`);
     }
     totalBytes += bytes.length;
-    if (totalBytes > 500 * 1024 * 1024) {
+    if (totalBytes > MAX_STORAGE_BYTES) {
       fs.rmSync(staging, { recursive: true, force: true });
-      throw new BackupValidationError("Backup images exceed 500 MB");
+      throw new BackupValidationError("Backup images exceed the 1 GB storage limit");
     }
     const dest = path.join(newUploads, parsed.collection, parsed.id, parsed.filename);
     fs.mkdirSync(path.dirname(dest), { recursive: true });
@@ -339,6 +340,10 @@ export function importBackup(encrypted: Buffer, password: string) {
     return { ...event, id, title, slug, date, images };
   });
 
+  if (events.length > MAX_EVENTS) {
+    throw new BackupValidationError(`Backup contains too many events (max ${MAX_EVENTS})`);
+  }
+
   const seenTeamIds = new Set<string>();
   const team = (backup.team || []).map((member) => {
     const id = String(member.id || "").trim();
@@ -352,6 +357,10 @@ export function importBackup(encrypted: Buffer, password: string) {
     if (image && !isSafeComponent(image)) throw new BackupValidationError(`Invalid image filename for team ${id}`);
     return { ...member, id, name, role, image };
   });
+
+  if (team.length > MAX_TEAM_MEMBERS) {
+    throw new BackupValidationError(`Backup contains too many team members (max ${MAX_TEAM_MEMBERS})`);
+  }
 
   const seenPopupIds = new Set<string>();
   const popup = (backup.popup || []).map((item) => {
@@ -370,6 +379,10 @@ export function importBackup(encrypted: Buffer, password: string) {
     if (seenEmails.has(email)) continue;
     seenEmails.add(email);
     subscribers.push({ ...subscriber, email });
+  }
+
+  if (subscribers.length > MAX_SUBSCRIBERS) {
+    throw new BackupValidationError(`Backup contains too many subscribers (max ${MAX_SUBSCRIBERS})`);
   }
 
   const newsletter = backup.newsletter_settings || null;

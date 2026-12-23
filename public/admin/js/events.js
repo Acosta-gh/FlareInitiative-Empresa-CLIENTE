@@ -4,6 +4,9 @@ import { getEditorHtml, setEditorHtml } from "./richEditor.js";
 
 let events = [];
 let editingEvent = null;
+let eventsPage = 1;
+let eventsTotalPages = 0;
+const EVENTS_PER_PAGE = 10;
 
 function eventImageUrl(event) {
   return event.images && event.images.length ? event.images[0] : "";
@@ -40,11 +43,23 @@ function renderEvents() {
   }).join("");
 }
 
-export async function loadEvents() {
+function renderEventsPagination(data) {
+  eventsTotalPages = data.totalPages || 0;
+  $("#events-page-info").textContent =
+    data.totalItems > 0 ? `Page ${data.page} of ${data.totalPages} (${data.totalItems} total)` : "No events";
+  $("#events-prev").disabled = data.page <= 1;
+  $("#events-next").disabled = data.totalPages === 0 || data.page >= data.totalPages;
+}
+
+export async function loadEvents(page = eventsPage) {
   try {
-    const data = await api("/api/admin/events");
+    const data = await api(`/api/admin/events?page=${page}&perPage=${EVENTS_PER_PAGE}`);
+    if (data.totalPages > 0 && page > data.totalPages) return loadEvents(data.totalPages);
+    if (data.totalPages === 0 && page !== 1) return loadEvents(1);
     events = data.items || [];
+    eventsPage = data.page || page;
     renderEvents();
+    renderEventsPagination(data);
   } catch (error) {
     toast(error.message, true);
   }
@@ -121,7 +136,8 @@ async function saveEvent(formEvent) {
       : await api("/api/admin/events", jsonRequest("POST", payload));
     editingEvent = saved;
     toast(`${isEdit ? "Event updated" : "Event created"}. The public site may take a moment to show changes.`);
-    await loadEvents();
+    if (!isEdit) eventsPage = 1;
+    await loadEvents(eventsPage);
     openEventEditor(saved);
   } catch (error) {
     toast(error.message, true);
@@ -193,7 +209,7 @@ async function deleteEvent(id) {
     await api(`/api/admin/events/${encodeURIComponent(id)}`, { method: "DELETE" });
     if (editingEvent?.id === id) closeEventEditor();
     toast("Event deleted");
-    await loadEvents();
+    await loadEvents(eventsPage);
   } catch (error) {
     toast(error.message, true);
   }
@@ -204,6 +220,12 @@ export function initEvents() {
   $("#cancel-event-btn").addEventListener("click", closeEventEditor);
   $("#event-form").addEventListener("submit", saveEvent);
   $("#upload-event-images-btn").addEventListener("click", uploadEventImages);
+  $("#events-prev").addEventListener("click", () => {
+    if (eventsPage > 1) loadEvents(eventsPage - 1);
+  });
+  $("#events-next").addEventListener("click", () => {
+    if (eventsPage < eventsTotalPages) loadEvents(eventsPage + 1);
+  });
 
   document.addEventListener("click", (event) => {
     const target = event.target.closest("[data-action]");
