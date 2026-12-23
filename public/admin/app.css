@@ -312,4 +312,4 @@ th { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; colo
 .modal-actions { display: flex; justify-content: flex-end; gap: 0.6rem; flex-wrap: wrap; }
 @media (max-width: 720px) { .backup-grid { grid-template-columns: 1fr; } }
 
-.cache-note { background: #eef2f8; border: 1px solid #d6e0ef; color: #2f466b; border-radius: 10px; padding: 0.7rem 0.9rem; font-size: 0.88rem; line-height: 1.45; }
+.cache-note { margin-top: 1.5rem; background: #eef2f8; border: 1px solid #d6e0ef; color: #2f466b; border-radius: 10px; padding: 0.7rem 0.9rem; font-size: 0.88rem; line-height: 1.45; }
