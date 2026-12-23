@@ -120,7 +120,7 @@ async function saveEvent(formEvent) {
       ? await api(`/api/admin/events/${encodeURIComponent(editingEvent.id)}`, jsonRequest("PUT", payload))
       : await api("/api/admin/events", jsonRequest("POST", payload));
     editingEvent = saved;
-    toast(isEdit ? "Event updated" : "Event created");
+    toast(`${isEdit ? "Event updated" : "Event created"}. The public site may take a moment to show changes.`);
     await loadEvents();
     openEventEditor(saved);
   } catch (error) {

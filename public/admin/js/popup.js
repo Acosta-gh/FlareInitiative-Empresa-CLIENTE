@@ -27,7 +27,7 @@ async function savePopup(formEvent) {
   };
   try {
     await api("/api/admin/popup", jsonRequest("PUT", payload));
-    toast("Popup saved");
+    toast("Popup saved. The public site may take a moment to show changes.");
   } catch (error) {
     toast(error.message, true);
   }

@@ -38,15 +38,29 @@ export async function loadTeam() {
 
 function renderTeamImage() {
   const section = $("#team-image-section");
-  if (!editingTeam) {
-    section.classList.add("hidden");
-    return;
-  }
   section.classList.remove("hidden");
-  $("#team-image-preview").innerHTML = editingTeam.image
-    ? `<img src="${escapeHtml(editingTeam.image)}" alt="${escapeHtml(editingTeam.name)}">`
-    : `<p class="muted">No photo uploaded.</p>`;
-  $("#delete-team-image-btn").classList.toggle("hidden", !editingTeam.image);
+
+  const input = $("#team-image-input");
+  const selectedFile = input.files && input.files[0];
+  const preview = $("#team-image-preview");
+  const deleteButton = $("#delete-team-image-btn");
+  const uploadButton = $("#upload-team-image-btn");
+
+  if (editingTeam) {
+    preview.innerHTML = selectedFile
+      ? `<p class="muted">Selected: ${escapeHtml(selectedFile.name)} (click "Upload photo" or "Save member")</p>`
+      : editingTeam.image
+        ? `<img src="${escapeHtml(editingTeam.image)}" alt="${escapeHtml(editingTeam.name)}">`
+        : `<p class="muted">No photo uploaded.</p>`;
+    deleteButton.classList.toggle("hidden", !editingTeam.image);
+    uploadButton.classList.remove("hidden");
+  } else {
+    preview.innerHTML = selectedFile
+      ? `<p class="muted">Selected: ${escapeHtml(selectedFile.name)}. It will be uploaded when you save the member.</p>`
+      : `<p class="muted">No photo selected. Choose a photo now and it will be uploaded when you save the member.</p>`;
+    deleteButton.classList.add("hidden");
+    uploadButton.classList.add("hidden");
+  }
 }
 
 function openTeamEditor(member = null) {
@@ -65,6 +79,16 @@ export function closeTeamEditor() {
   editingTeam = null;
   $("#team-editor").classList.add("hidden");
   $("#team-form").reset();
+  $("#team-image-input").value = "";
+}
+
+async function uploadTeamImageFile(memberId, file) {
+  const formData = new FormData();
+  formData.append("file", file);
+  return api(`/api/admin/team/${encodeURIComponent(memberId)}/image`, {
+    method: "POST",
+    body: formData,
+  });
 }
 
 async function saveTeam(formEvent) {
@@ -76,11 +100,25 @@ async function saveTeam(formEvent) {
   };
   try {
     const isEdit = Boolean(editingTeam);
-    const saved = isEdit
+    let saved = isEdit
       ? await api(`/api/admin/team/${encodeURIComponent(editingTeam.id)}`, jsonRequest("PUT", payload))
       : await api("/api/admin/team", jsonRequest("POST", payload));
+
+    const selectedFile = $("#team-image-input").files[0];
+    if (selectedFile) {
+      try {
+        saved = await uploadTeamImageFile(saved.id, selectedFile);
+      } catch (uploadError) {
+        editingTeam = saved;
+        await loadTeam();
+        openTeamEditor(saved);
+        toast(`Member saved, but photo upload failed: ${uploadError.message}`, true);
+        return;
+      }
+    }
+
     editingTeam = saved;
-    toast(isEdit ? "Member updated" : "Member created");
+    toast(`${isEdit ? "Member updated" : "Member created"}. The public site may take a moment to show changes.`);
     await loadTeam();
     openTeamEditor(saved);
   } catch (error) {
@@ -94,13 +132,8 @@ async function uploadTeamImage() {
     toast("Choose an image first", true);
     return;
   }
-  const formData = new FormData();
-  formData.append("file", input.files[0]);
   try {
-    const updated = await api(`/api/admin/team/${encodeURIComponent(editingTeam.id)}/image`, {
-      method: "POST",
-      body: formData,
-    });
+    const updated = await uploadTeamImageFile(editingTeam.id, input.files[0]);
     editingTeam = updated;
     input.value = "";
     toast("Photo updated");
@@ -145,6 +178,7 @@ export function initTeam() {
   $("#team-form").addEventListener("submit", saveTeam);
   $("#upload-team-image-btn").addEventListener("click", uploadTeamImage);
   $("#delete-team-image-btn").addEventListener("click", deleteTeamImage);
+  $("#team-image-input").addEventListener("change", renderTeamImage);
 
   document.addEventListener("click", (event) => {
     const target = event.target.closest("[data-action]");
